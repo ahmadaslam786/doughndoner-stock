@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Dough and Doner — Pizza Dough Recipe Card</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Helvetica Neue', Arial, sans-serif; background: #f4efe6; color: #2b2118; padding: 24px; }
+  .page { max-width: 800px; margin: 0 auto; background: #fffdf8; border: 2px solid #2b2118; border-radius: 14px; overflow: hidden; }
+  .head { background: #2b2118; color: #f7e7c6; padding: 22px 30px; display: flex; justify-content: space-between; align-items: center; }
+  .head h1 { font-size: 26px; letter-spacing: 1px; }
+  .head .sub { font-size: 13px; color: #c9a227; margin-top: 4px; letter-spacing: 2px; }
+  .badge { background: #c9a227; color: #2b2118; font-weight: 800; padding: 10px 16px; border-radius: 10px; font-size: 14px; text-align: center; line-height: 1.3; }
+  .cols { display: grid; grid-template-columns: 1fr 1.25fr; gap: 0; }
+  .ing { padding: 22px 26px; border-right: 2px dashed #d8cbb2; }
+  .method { padding: 22px 26px; }
+  h2 { font-size: 15px; letter-spacing: 2.5px; color: #c9a227; text-transform: uppercase; margin-bottom: 12px; border-bottom: 2px solid #c9a227; display: inline-block; padding-bottom: 4px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  td { padding: 7px 4px; border-bottom: 1px solid #eee4d0; }
+  td:nth-child(2) { text-align: right; font-weight: 800; }
+  td:nth-child(3) { text-align: right; color: #8a7a5c; font-size: 13px; width: 52px; }
+  .note { font-size: 12.5px; color: #8a7a5c; margin-top: 10px; line-height: 1.5; }
+  .step { display: flex; gap: 12px; margin-bottom: 11px; align-items: flex-start; }
+  .num { background: #2b2118; color: #f7e7c6; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; flex-shrink: 0; margin-top: 1px; }
+  .step p { font-size: 14.5px; line-height: 1.5; }
+  .temp { background: #fff3d6; border: 1px solid #c9a227; border-radius: 6px; padding: 1px 8px; font-weight: 800; font-size: 13px; white-space: nowrap; }
+  .urdu { color: #8a7a5c; font-size: 13px; }
+  .strip { display: grid; grid-template-columns: repeat(4, 1fr); background: #2b2118; color: #f7e7c6; text-align: center; }
+  .strip div { padding: 14px 8px; border-right: 1px solid #4a3f2e; }
+  .strip div:last-child { border-right: none; }
+  .strip .big { font-size: 19px; font-weight: 800; color: #c9a227; }
+  .strip .lbl { font-size: 10.5px; letter-spacing: 1.5px; margin-top: 3px; }
+  .warn { margin: 20px 26px; background: #fdf0e3; border-left: 5px solid #d97706; border-radius: 8px; padding: 14px 18px; font-size: 13.5px; line-height: 1.6; }
+  .warn b { color: #b45309; }
+  .scheme { width: 100%; border-collapse: collapse; margin: 8px 0 10px; font-size: 13.5px; }
+  .scheme th { background: #f7e7c6; padding: 6px 8px; text-align: left; font-size: 11.5px; letter-spacing: 1px; }
+  .scheme td { padding: 7px 8px; border-bottom: 1px solid #eee4d0; }
+  .foot { text-align: center; font-size: 11.5px; color: #8a7a5c; padding: 14px; border-top: 1px dashed #d8cbb2; letter-spacing: 1px; }
+  ul { margin: 4px 0 10px 18px; font-size: 13.5px; line-height: 1.6; }
+  @media print { body { background: #fff; padding: 0; } .page { border-radius: 0; border: none; } }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="head">
+    <div>
+      <h1>🍕 DOUGH AND DONER</h1>
+      <div class="sub">PIZZA DOUGH · MASTER RECIPE · ORIO</div>
+    </div>
+    <div class="badge">BATCH 4.5 kg<br>≈ 16 BALLS × 280g</div>
+  </div>
+
+  <div class="cols">
+    <div class="ing">
+      <h2>Ingredients</h2>
+      <table>
+        <tr><td>Caputo Saccorosso</td><td>2719 g</td><td>100%</td></tr>
+        <tr><td>Water <span class="urdu">(lukewarm)</span></td><td>1631 g</td><td>60%</td></tr>
+        <tr><td>Salt <span class="urdu">(dissolved)</span></td><td>68 g</td><td>2.5%</td></tr>
+        <tr><td>Sugar</td><td>41 g</td><td>1.5%</td></tr>
+        <tr><td>Olive oil</td><td>41 g</td><td>1.5%</td></tr>
+        <tr><td>Fresh yeast <b>(winter)</b></td><td>11 g</td><td>0.4%</td></tr>
+        <tr><td>Fresh yeast <span class="urdu">(summer)</span></td><td>8 g</td><td>0.3%</td></tr>
+      </table>
+      <p class="note"><b>Water temp (winter):</b> ~28°C lukewarm — formula: (3 × 24) − flour − room − mixer friction. Target dough temp <b>23–25°C</b>. Yeast water hamesha 20–25°C — garam pani yeast ko mar deta hai.</p>
+      <p class="note"><b>Why 60%:</b> NY-style standard — dense-crisp crumb, toppings carry karta hai, <b>gumline risk minimum</b>, rush mein forgiving handling. Staff comfortable ho jaye toh 61–62% try kar sakte ho.</p>
+    </div>
+
+    <div class="method">
+      <h2>Method — Spiral Mixer</h2>
+      <div class="step"><div class="num">1</div><p><b>Pani + sugar + fresh yeast</b> — haath se achhi tarah mix karo. <span class="temp">20–25°C</span></p></div>
+      <div class="step"><div class="num">2</div><p><b>Atta daalo</b> — Speed 1 (low), <b>2–3 min</b>, jab tak dry flour na rahe.</p></div>
+      <div class="step"><div class="num">3</div><p><b>Salt</b> 80g pani mein ghol ke daalo — Speed 1, 1 min. <span class="urdu">(Dry salt direct nahi — white specks rehte hain)</span></p></div>
+      <div class="step"><div class="num">4</div><p><b>Speed 2 — 8–12 min.</b> Windowpane test: chhota tukda patla kheencho — transparent film na phate.</p></div>
+      <div class="step"><div class="num">5</div><p><b>Olive oil</b> — Speed 1, 2 min, absorb hone do.</p></div>
+      <div class="step"><div class="num">6</div><p><b>FDT check:</b> <span class="temp">23–25°C</span> — dough ka final temperature. Sab se important number.</p></div>
+      <div class="step"><div class="num">7</div><p><b>Covered rest:</b> <span class="temp">45–60 min</span> room temp — bag/cling film se dhakko.</p></div>
+      <div class="step"><div class="num">8</div><p><b>Balls:</b> 280g each, tight balls, oiled box mein — <b>date/time label</b> lagao.</p></div>
+      <div class="step"><div class="num">9</div><p><b>Fridge:</b> <span class="temp">4°C · 48h</b> cold fermentation.</p></div>
+      <div class="step"><div class="num">10</div><p><b>Bake se pehle:</b> <span class="temp">1.5–2h</span> room temp temper — cold dough stretch nahi hota.</p></div>
+    </div>
+  </div>
+
+  <div class="strip">
+    <div><div class="big">23–25°C</div><div class="lbl">DOUGH TEMP</div></div>
+    <div><div class="big">4°C</div><div class="lbl">FRIDGE</div></div>
+    <div><div class="big">48 h</div><div class="lbl">COLD FERMENT</div></div>
+    <div><div class="big">24–96 h</div><div class="lbl">USE WINDOW</div></div>
+  </div>
+
+  <div class="warn">
+    <b>📅 WEEKLY SCHEME — Friday + Saturday dono peak quality (Wednesday off):</b>
+    <table class="scheme">
+      <tr><th>Batch</th><th>Mix (evening)</th><th>Covers</th><th>Age at service</th></tr>
+      <tr><td><b>Batch 1</b> · ~60% balls</td><td><b>Tuesday</b></td><td><b>FRIDAY</b> (busy) + Sat subah</td><td>Fri ≈ 70h ✓ PEAK</td></tr>
+      <tr><td><b>Batch 2</b> · ~40% balls</td><td><b>Thursday</b></td><td><b>SATURDAY</b> (busy) + Sunday</td><td>Sat ≈ 48h ✓ · Sun ≈ 72h ✓</td></tr>
+    </table>
+    Single batch (sirf Tuesday): Friday perfect (≈72h) but Saturday ≈ 96h edge pe — quality thori girti hai. <b>Two-batch = dono busy days peak.</b><br>
+    <b>Rule:</b> Saturday pe Batch 2 pehle use karo; Batch 1 ka bacha hua Saturday raat discard. Labels: <b>B1-TUE</b> / <b>B2-THU</b>. Overproofed dough phat-ta hai aur gumline deta hai.<br>
+    <b>🚫 GUMLINE SE BACHAO:</b>
+    <ul>
+      <li>Balls <b>1.5–2h pehle</b> fridge se nikalo (temper)</li>
+      <li><b>Screen-to-deck:</b> screen pe 2–3 min, phir pizza seedha deck pe 3–4 min — crisp bottom</li>
+      <li>Sauce <b>room temp</b>, moderate — overload nahi</li>
+      <li><b>Deep golden</b> bake karo — blonde nahi</li>
+      <li>Day 4+ ki dough kabhi use mat karo</li>
+    </ul>
+    <b>✅ Dough ready check (48h baad):</b> ball press karo — halka fingerprint bache + slow spring-back = perfect. Rock hard = yeast kam tha. Bahut soft/alcohol smell = overproofed.
+  </div>
+
+  <div class="foot">DOUGH AND DONER · ORIO · MASTER RECIPE v1.0 · CAPUTO SACCOROSSO · 48H COLD FERMENT</div>
+
+</div>
+</body>
+</html>

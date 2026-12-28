@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dough and Doner — Kitchen Supply Checklist</title>
+<style>
+  body { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color: var(--foreground, #1b1f27); font-size: 20px; line-height: 1.45; margin: 0; padding: 16px; max-width: 960px; }
+  h1 { font-size: 30px; margin: 0 0 4px; font-weight: 800; }
+  .sub { color: var(--muted-foreground, #5d6675); font-size: 17px; margin-bottom: 16px; }
+  .tools { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+  button { font: inherit; font-weight: 700; font-size: 18px; cursor: pointer; border: 1px solid var(--border, #cfd4dc); background: var(--card, #f3f4f7); color: var(--foreground, #1b1f27); padding: 10px 16px; border-radius: 10px; }
+  button.primary { background: var(--accent, #2b5bd7); color: #fff; border-color: var(--accent, #2b5bd7); }
+  .total { font-size: 20px; font-weight: 700; margin: 0 0 14px; }
+  .sec { border: 1px solid var(--border, #d7dbe3); border-radius: 14px; margin-bottom: 18px; background: var(--card, #f6f7fa); overflow: hidden; }
+  .sec h2 { font-size: 24px; margin: 0; padding: 14px 18px; background: #2b2118; color: #f7e7c6; display: flex; justify-content: space-between; align-items: center; }
+  .sec h2 .cnt { font-size: 17px; color: #c9a227; font-weight: 700; }
+  .item { display: flex; align-items: flex-start; gap: 14px; padding: 12px 18px; border-top: 1px solid var(--border, #e3e6ec); cursor: pointer; }
+  .item:hover { background: #fff; }
+  .item input { width: 28px; height: 28px; margin-top: 2px; flex-shrink: 0; accent-color: #2b5bd7; cursor: pointer; }
+  .item .t { font-weight: 800; font-size: 21px; }
+  .item .n { font-size: 16px; color: var(--muted-foreground, #5d6675); margin-top: 2px; }
+  .item.done .t { text-decoration: line-through; color: var(--muted-foreground, #7a8290); }
+  .item.done .n { color: var(--muted-foreground, #9aa2ae); }
+  .hide-done .item.done { display: none; }
+  .note { font-size: 16px; color: var(--muted-foreground, #5d6675); margin: 6px 0 16px; }
+  @media print { .tools, .note { display: none; } body { font-size: 16px; } .item.done { display: none; } .sec h2 { background: #000; } }
+</style>
+</head>
+<body>
+<h1>🍽️ Dough and Doner — Kitchen Supply Checklist</h1>
+<div class="sub">Menu se derive kiya gaya (pizzas · kebab/döner · burgers · pollo · fritos · ensaladas · salsas · refrescos · packaging). Har item tick karo jab confirm ho ke hai ya order ho gaya. Sources: Makro / hostelería wholesaler / frozen supplier / Mercadona-Lidl (small). Prices verify karo order se pehle.</div>
+<div class="tools">
+  <button class="primary" onclick="toggleDone()">Show only needed</button>
+  <button onclick="copyList()">Copy needed list (text)</button>
+  <button onclick="window.print()">Print needed list</button>
+  <button onclick="resetAll()">Reset all ticks</button>
+</div>
+<div class="total" id="total"></div>
+<div id="list"></div>
+<div class="note">Tip: "Copy needed list" se unchecked items plain text mein copy hote hain — WhatsApp/Makro order list banane ke liye.</div>
+
+<script>
+const DATA = [
+ ['PIZZA — MASA (dough recipe card ke mutabiq)', [
+  ['Harina de fuerza para pizza — strong bread flour (pizza, W300+)', 'Caputo Saccorosso (ya W 300+ / "harina de fuerza")) — sack 25 kg'],
+  ['Levadura fresca — fresh yeast', 'Block 1 kg, fridge life short — weekly order'],
+  ['Sal fina — fine salt', '1 kg packs'],
+  ['Azúcar — sugar', '1 kg'],
+  ['Aceite de oliva suave — mild olive oil', 'Garrafa 5 L (dough + cooking)'],
+ ]],
+ ['PIZZA — SALSA Y QUESO', [
+  ['Tomate triturado — crushed tomatoes (tinned)', 'Lata grande 2.5–5 kg (pizza sauce base)'],
+  ['Orégano seco — dried oregano', 'Bote 500 g–1 kg'],
+  ['Ajo — garlic (fresh + powder)', 'Sauce ke liye'],
+  ['Albahaca seca — dried basil', 'Optional, sauce'],
+  ['Mozzarella rallada — grated low-moisture mozzarella', 'Bolsa 2 kg — main cheese'],
+  ['Queso para borde relleno — cheese for stuffed crust (string cheese)', 'Queso en cordón / barritas mozzarella'],
+  ['Mezcla 4 Quesos — 4-cheese mix', 'Gorgonzola + parmesano rallado + emmental (ya pack "4 quesos")'],
+ ]],
+ ['PIZZA — TOPPINGS', [
+  ['Pimiento verde — green pepper', 'Fresh'],
+  ['Pimiento rojo — red pepper', 'Fresh'],
+  ['Cebolla dulce — sweet onion / onion', 'Fresh — 10 kg bag'],
+  ['Champiñones — mushrooms', 'Fresh ya lata grande'],
+  ['Aceitunas sin hueso — pitted olives', 'Bote grande 3–5 kg'],
+  ['Maíz dulce — sweetcorn', 'Lata grande'],
+  ['Pepperoni — pepperoni slices', 'Pack 2–3 kg (halal)'],
+  ['Jamón de pavo — turkey ham slices', 'Pack 1–2 kg (halal)'],
+  ['Bacon — bacon (halal / turkey)', 'Pack 1–2 kg'],
+  ['Nata para cocinar — cooking cream', '1 L (Carbonara)'],
+  ['Atún — tinned tuna in oil', 'Lata grande'],
+  ['Gambas peladas — peeled prawns', 'Congeladas 1 kg'],
+  ['Piña — pineapple chunks (tinned)', 'Lata grande'],
+  ['Salchicha — sausage (for pizza)', 'Pack (Caprichosa)'],
+  ['Pollo crujiente rebozado — crispy breaded chicken', 'Congelado — Estilo Pakistani pizza + burger'],
+  ['Salsa barbacoa — BBQ sauce', 'Botella grande (Pollo BBQ)'],
+ ]],
+ ['KEBAB · DÖRÜM · LAHMACUN', [
+  ['Cono döner de ternera — beef döner cone (halal)', '10–15 kg cone — supplier frozen'],
+  ['Cono döner de pollo — chicken döner cone (halal)', '10–15 kg cone'],
+  ['Falafel — chickpea falafel', 'Congelado, bolsa 2 kg'],
+  ['Pan de kebab / döner — kebab bread (thick round)', '20 cm, frozen ya fresh daily'],
+  ['Pan de pita — thin pita bread', 'Platos + menús'],
+  ['Tortilla dürüm / lavaş — dürüm wrap (lavash flatbread)', '30 cm, pack 50–100'],
+  ['Lahmacun bases — thin Turkish pizza bases', 'Congelado/fresh — pack 20–40'],
+  ['Queso lonja — sliced cheese (cheese kebab)', 'Pack 2 kg'],
+  ['Lechuga iceberg — iceberg lettuce', 'Fresh'],
+  ['Tomate — tomatoes', 'Fresh — 10 kg'],
+  ['Cebolla roja / blanca — red / white onion', 'Fresh'],
+  ['Pepinillos — pickles (gherkins)', 'Bote grande'],
+  ['Repollo — cabbage (white / red)', 'Fresh'],
+  ['Patatas fritas congeladas — frozen chips (pre-fried)', 'Caja 10 kg — menús, raciones, "a lo loco"'],
+  ['Arroz basmati — basmati rice', 'Saco 5–10 kg (porción de arroz, dürüm burrito)'],
+  ['Arroz de cebollas — onion rice (onion + spices)', 'Fresh cebolla + spice mix'],
+ ]],
+ ['SEEKH KEBAB', [
+  ['Seekh kebabs — minced-meat skewers (halal)', 'Congelados, caja 2–3 kg (3 ud por ración)'],
+  ['o Carne picada — or minced beef/lamb (homemade)', '2.5 kg + especias seekh: garam masala, comino, cilantro, chili'],
+ ]],
+ ['HAMBURGUESAS', [
+  ['Pan de hamburguesa — burger buns (brioche / sesame)', 'Congelado, pack 50–100'],
+  ['Carne burger de ternera — beef burger patties (halal, 100–120 g)', 'Congelada, caja 40–60'],
+  ['Pechuga de pollo — chicken breast fillets', 'Fresh/frozen — Hamburguesa de Pollo'],
+  ['Pollo crujiente — crispy chicken (for burger)', 'Congelado (same as pizza topping)'],
+  ['Queso lonja — sliced cheese (burger)', 'Pack 2 kg'],
+  ['Lechuga · tomate · cebolla · pepinillo — lettuce · tomato · onion · pickles', 'Fresh (shared with kebab)'],
+  ['Ketchup · mayonesa · mostaza — ketchup · mayo · mustard · burger sauce', 'Bidón/botella grande'],
+ ]],
+ ['POLLO · FRITOS · RACIONES (congelados halal)', [
+  ['Alitas de pollo — chicken wings', 'Caja 5–10 kg'],
+  ['Nuggets de pollo — chicken nuggets', 'Caja 5 kg'],
+  ['Palomitas de pollo — popcorn chicken', 'Caja 2–3 kg'],
+  ['Tiras de pollo — chicken strips', 'Caja 2–3 kg'],
+  ['Calamares — breaded squid rings', 'Caja 2–3 kg'],
+  ['Palitos de mozzarella — mozzarella sticks', 'Caja 2 kg'],
+  ['Samosas — samosas (chicken + veg)', 'Caja 2–3 kg cada tipo'],
+  ['Pollo entero fresco — whole fresh chicken (halal)', 'Para Pollo Asado — daily/2–3× week'],
+  ['Marinada de especias — spice marinade (roast chicken)', 'Pimentón, comino, ajo, orégano, aceite'],
+  ['Aceite de freidora — fryer oil (sunflower / olive pomace)', 'Bidón 10–20 L'],
+ ]],
+ ['ENSALADAS', [
+  ['Lechuga — lettuce (romaine / mixed)', 'Fresh'],
+  ['Tomate · cebolla — tomato · onion', 'Fresh'],
+  ['Atún — tuna (for mixed salad)', 'Lata grande'],
+  ['Aceitunas · maíz — olives · sweetcorn', 'Shared'],
+  ['Aceite de oliva virgen extra — extra virgin olive oil', 'Botella 1–5 L (dressing)'],
+  ['Vinagre / limón — vinegar / lemon', 'Dressing'],
+ ]],
+ ['SALSAS Y CONDIMENTOS (kebab · burger · bravas)', [
+  ['Yogur natural / griego — plain / Greek yogurt (catering tub)', 'Salsa blanca — cubo 5–10 kg'],
+  ['Mayonesa — mayonnaise', 'Bidón 3–5 L'],
+  ['Ketchup', 'Bidón 5 L'],
+  ['Mostaza — mustard', 'Botella grande'],
+  ['Salsa roja picante — hot red / chilli sauce', 'Botella grande o homemade (tomate + pimentón + guindilla)'],
+  ['Salsa brava — brava sauce (spicy tomato)', 'Tomate + pimentón + guindilla; ya alioli/brava botella'],
+  ['Alioli — garlic mayonnaise', 'Botella grande'],
+  ['Ajo fresco + ajo en polvo — fresh garlic + garlic powder', 'Salsa blanca, sauces'],
+  ['Pepino fresco — fresh cucumber', 'Salsa blanca (yogur-pepino)'],
+  ['Especias döner/kebab — döner / kebab spices', 'Comino, pimentón dulce, pul biber, orégano, sal, pimienta'],
+ ]],
+ ['PIZZA — HERRAMIENTAS (masa y servicio)', [
+  ['Rodillo — rolling pin (wood or steel, 50 cm)', 'Dough roll/flatten — hand-stretch ke liye bhi backup'],
+  ['Pantallas para pizza MEDIANA — pizza screens MEDIUM (≈30 cm, aluminium mesh) ×12', 'Screen-to-deck method (recipe card) — 2–3 min screen pe'],
+  ['Pantallas para pizza GRANDE — pizza screens LARGE (≈35–40 cm, aluminium mesh) ×12', 'Grande size'],
+  ['Pala de horno — oven peel (wood, 40–50 cm)', 'Screen se deck pe pizza utaarne ke liye'],
+  ['Rasqueta — dough scraper (steel) ×3', 'Balls cut/karna, counter clean'],
+  ['Cajas para bolas de masa — dough-ball boxes with lid (stackable) ×4', '280 g balls, oiled box — B1-TUE / B2-THU labels'],
+  ['Cucharón de salsa — sauce ladle / portioner (3–6 oz) ×2', 'Sauce moderate — overload nahi'],
+  ['Cortador de pizza — pizza cutter (wheel) ×2 + kitchen knife', 'Slice + prep'],
+  ['Pinzas — tongs ×3', 'Toppings, oven'],
+  ['Contenedores GN 1/6 con tapa — GN 1/6 food pans with lid (topping prep) ×12', 'Pimiento, cebolla, champiñón, pollo — fridge + labels'],
+  ['Bandejas de servicio — pizza serving trays (rigid cardboard, optional)', 'Dine-in slice/tray'],
+ ]],
+ ['SALSAS — MIXING (naya: salsa ke liye)', [
+  ['Batidora de mano / minipimer — hand blender (600–1000 W)', 'Salsa blanca, alioli, brava — daily batches; stainless steel foot'],
+  ['Batidora de vaso — jug blender (1.5–2 L)', 'Optional — badi batch ya tomate triturado fine karna ho to'],
+  ['Cubos mezcladores — mixing containers 3–5 L with lid ×3', 'Salsa blanca / roja / brava alag — food-grade, stackable'],
+  ['Varilla + cucharón — whisk + ladle / spatula (large)', 'Hand-mix ke liye'],
+  ['Colador fino — fine mesh strainer (chinois)', 'Optional — salsa roja/tomate strain'],
+  ['Botellas dosificadoras — squeeze bottles 500 ml–1 L ×6', 'Salsas serve/garnish ke liye — con tapa ancha'],
+  ['Etiquetas + rotulador — labels + marker for sauces (date)', 'Fridge life 3–4 din salsa blanca'],
+ ]],
+ ['REFRESCOS (menús)', [
+  ['Latas de refresco — soft drink cans (Coca-Cola, Fanta, Sprite)', 'Caja 24 × varias'],
+  ['Refresco 1 L — 1 L soft drink bottles (Familiar / Amigos menus)', 'Botellas 1 L'],
+  ['Agua mineral — bottled mineral water', 'Optional'],
+ ]],
+ ['PACKAGING Y CONSUMIBLES (Makro hostelería)', [
+  ['Cajas pizza MEDIANA — medium pizza boxes', 'Pack 50–100'],
+  ['Cajas pizza GRANDE — large pizza boxes', 'Pack 50–100'],
+  ['Papel de kebab — kebab wrapping paper (greaseproof / non-stick)', '30×30 cm, caja 500–1000 hojas'],
+  ['Papel de aluminio — aluminium foil (dürüm, roast chicken)', 'Rollo grande 30–45 cm'],
+  ['Cajas de burger — burger boxes', 'Cartón, pack 100'],
+  ['Cajas de raciones — side boxes (wings, nuggets, popcorn)', 'Cartón 500–750 ml, pack 100'],
+  ['Bandejas de aluminio + tapas — foil trays + lids (plates, kapsalon)', 'Pack 50–100'],
+  ['Bolsas de papel marrones — brown paper bags (delivery)', 'Pack 250'],
+  ['Bolsas de plástico — plastic bags (take-away)', 'Pack 500'],
+  ['Servilletas — napkins', 'Pack 1000'],
+  ['Cubiertos de plástico — plastic cutlery', 'Pack 500'],
+  ['Vasos de plástico — plastic cups', 'Pack 500'],
+  ['Salsa cups + tapas — sauce cups + lids', 'Pack 500'],
+  ['Guantes de nitrilo — nitrile gloves', 'Caja 100'],
+  ['Papel de cocina — kitchen paper', 'Rollos 6-pack'],
+  ['Film transparente — cling film', 'Rollo grande (dough)'],
+  ['Bolsas de basura — bin bags (30–120 L)', 'Rollo'],
+  ['Detergente lavavajillas + desinfectante — dishwasher detergent + surface sanitiser', 'Bidón'],
+  ['Etiquetas + rotulador — date labels + marker (B1-TUE / B2-THU)', 'Dough labels'],
+ ]],
+ ['EQUIPMENT — SIRF VERIFY (order nahi)', [
+  ['Amasadora spiral — spiral dough mixer', 'Dough 4.5 kg batches'],
+  ['Horno de pizza + deck — pizza oven + deck (stone)', 'Screens alag section mein — PIZZA HERRAMIENTAS'],
+  ['Freidora — deep fryer', 'Patatas, fritos'],
+  ['Plancha — griddle / flat grill', 'Burgers, pollo'],
+  ['Máquina de döner + cuchillo — döner machine + knife', 'Ternera/pollo cones'],
+  ['Cámara frío 4°C — cold room / fridge 4°C', 'Cold ferment 48h + cones'],
+  ['Balanza + termómetro de sonda — scale + probe thermometer', 'Balls 280 g, FDT 23–25°C'],
+  ['Extractor / campana — extractor hood', 'Kitchen'],
+  ['Nevera de bebidas — drinks fridge', 'Refrescos'],
+ ]],
+];
+
+const KEY = 'dd_supply_checklist_v1';
+let ticks = JSON.parse(localStorage.getItem(KEY) || '{}');
+const list = document.getElementById('list');
+function render(){
+  list.innerHTML = DATA.map(([title, items], si) => `
+    <div class="sec"><h2>${title} <span class="cnt" data-sec="${si}"></span></h2>
+    ${items.map(([name, note], ii) => { const id = si+'-'+ii; const on = !!ticks[id];
+      return `<label class="item ${on?'done':''}" data-id="${id}"><input type="checkbox" ${on?'checked':''}> <span><span class="t">${name}</span><div class="n">${note}</div></span></label>`; }).join('')}
+    </div>`).join('');
+  list.querySelectorAll('input').forEach(cb => cb.addEventListener('change', e => { const id = e.target.closest('.item').dataset.id; ticks[id] = e.target.checked; if(!e.target.checked) delete ticks[id]; localStorage.setItem(KEY, JSON.stringify(ticks)); render(); }));
+  let total=0, done=0;
+  DATA.forEach(([t, items], si) => { const d = items.filter((_,ii)=>ticks[si+'-'+ii]).length; total+=items.length; done+=d; const el=document.querySelector(`[data-sec="${si}"]`); if(el) el.textContent = `${d}/${items.length}`; });
+  document.getElementById('total').textContent = `Total: ${done} / ${total} items confirmed`;
+}
+function toggleDone(){ document.body.classList.toggle('hide-done'); event.target.textContent = document.body.classList.contains('hide-done') ? 'Show all' : 'Show only needed'; }
+function needed(){ return DATA.flatMap(([t, items], si) => items.filter((_,ii)=>!ticks[si+'-'+ii]).map(([n]) => `• ${n}`)).join('\n'); }
+function copyList(){ navigator.clipboard.writeText('Dough and Doner — NEED:\n' + needed()).then(()=>alert('Copied!')); }
+function resetAll(){ if(confirm('Reset all ticks?')){ ticks={}; localStorage.removeItem(KEY); render(); } }
+render();
+</script>
+</body>
+</html>

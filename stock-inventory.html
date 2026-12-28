@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dough and Doner — Food Stock Inventory</title>
+<style>
+  body { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color: var(--foreground, #1b1f27); font-size: 19px; line-height: 1.4; margin: 0; padding: 16px; max-width: 1000px; }
+  h1 { font-size: 30px; margin: 0 0 4px; font-weight: 800; }
+  .sub { color: var(--muted-foreground, #5d6675); font-size: 16px; margin-bottom: 14px; }
+  .tools { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+  button { font: inherit; font-weight: 700; font-size: 17px; cursor: pointer; border: 1px solid var(--border, #cfd4dc); background: var(--card, #f3f4f7); color: var(--foreground, #1b1f27); padding: 9px 14px; border-radius: 10px; }
+  button.primary { background: var(--accent, #2b5bd7); color: #fff; border-color: var(--accent, #2b5bd7); }
+  button.danger { color: #b42318; }
+  button.small { font-size: 15px; padding: 6px 10px; }
+  .summary { font-size: 20px; font-weight: 800; margin: 4px 0 14px; }
+  .summary span { color: var(--muted-foreground, #5d6675); font-weight: 600; font-size: 16px; display: block; }
+  .sec { border: 1px solid var(--border, #d7dbe3); border-radius: 14px; margin-bottom: 18px; background: var(--card, #f6f7fa); overflow: hidden; }
+  .sec h2 { font-size: 24px; margin: 0; padding: 12px 18px; background: #2b2118; color: #f7e7c6; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .sec h2 .tot { font-size: 16px; color: #c9a227; font-weight: 700; text-align: right; }
+  .head, .row { display: grid; grid-template-columns: 1fr 100px 120px 120px 44px; gap: 10px; align-items: center; padding: 10px 18px; }
+  .head { font-size: 14px; color: var(--muted-foreground, #5d6675); text-transform: uppercase; letter-spacing: 1px; border-top: 1px solid var(--border, #e3e6ec); }
+  .row { border-top: 1px solid var(--border, #e3e6ec); }
+  .row.add { background: #fff8e6; border-top: 2px dashed #e0c98a; grid-template-columns: 1fr 100px 120px 120px auto; }
+  .name { font-weight: 800; font-size: 20px; outline: none; padding: 4px 6px; border-radius: 6px; }
+  .name:focus { background: #fff; box-shadow: 0 0 0 2px var(--accent, #2b5bd7) inset; }
+  .name.hint::before { content: "✎ "; color: #b8a47a; font-weight: 700; }
+  input.num, select { font: inherit; font-weight: 700; font-size: 19px; padding: 8px 10px; border: 1px solid var(--border, #cfd4dc); border-radius: 9px; background: #fff; color: var(--foreground, #1b1f27); width: 100%; }
+  input.num { text-align: right; }
+  input.num.order { background: #fff4f4; }
+  input.name-in { font: inherit; font-weight: 700; font-size: 19px; padding: 8px 10px; border: 1px solid var(--border, #cfd4dc); border-radius: 9px; width: 100%; }
+  .del { font-size: 22px; line-height: 1; padding: 6px 10px; color: #b42318; background: #fff; }
+  .order-note { font-size: 16px; color: var(--muted-foreground, #5d6675); margin: 6px 0 14px; }
+  @media print { .tools, .order-note, .head, .del, .row.add, .sec h2 button { display: none !important; } .row { grid-template-columns: 1fr 100px 120px 120px; } .row.zero { display: none; } body { font-size: 16px; } input.num, select { border: none; background: transparent; } }
+</style>
+</head>
+<body>
+<h1>📦 Dough and Doner — Food Stock Inventory</h1>
+<div class="sub">Har item mein <b>Tengo</b> = abhi kitna hai, <b>Pedir</b> = kitna mangwana hai (kg / ud / L). Naam pe click karke badal sakte ho, section ke neeche "+ Añadir" se naya item, ✕ se delete. Sab browser mein save rehta hai.</div>
+<div class="tools">
+  <button class="primary" onclick="copyOrder()">Copy order list (text)</button>
+  <button onclick="window.print()">Print order list</button>
+  <button onclick="clearCol('have')">Clear all "Tengo"</button>
+  <button onclick="clearCol('order')">Clear all "Pedir"</button>
+  <button class="danger" onclick="resetAll()">Reset items</button>
+</div>
+<div class="summary" id="summary"></div>
+<div id="list"></div>
+<div class="order-note">Tip: stock count ke baad "Tengo" bharo; jo kam hai woh "Pedir" mein likho → "Copy order list" se WhatsApp/Makro order tayyar.</div>
+
+<script>
+const KEY = 'dd_stock_v1';
+const UNITS = ['kg','g','L','ml','ud','pack','caja'];
+const D = (name, unit, have=0, order=0) => ({ id: uid(), name, unit, have, order });
+let _u = 0; function uid(){ return 'i' + Date.now().toString(36) + (_u++); }
+const DEFAULTS = [
+ ['PIZZA — MASA', [
+  D('Harina de fuerza para pizza — strong bread flour','kg'), D('Levadura fresca — fresh yeast','kg'), D('Sal fina — fine salt','kg'), D('Azúcar — sugar','kg'),
+  D('Aceite de oliva suave — mild olive oil','L'), D('Bolas de masa 280 g ya hechas — ready dough balls','ud')]],
+ ['PIZZA — SALSA Y QUESO', [
+  D('Tomate triturado — crushed tomatoes','kg'), D('Orégano seco — dried oregano','kg'), D('Ajo en polvo — garlic powder','kg'), D('Mozzarella rallada — grated mozzarella','kg'),
+  D('Queso para borde relleno — stuffed-crust cheese','kg'), D('Mezcla 4 Quesos — 4-cheese mix','kg'), D('Salsa barbacoa — BBQ sauce','L'), D('Nata para cocinar — cooking cream','L')]],
+ ['PIZZA — TOPPINGS', [
+  D('Pimiento verde — green pepper','kg'), D('Pimiento rojo — red pepper','kg'), D('Cebolla dulce — sweet onion','kg'), D('Champiñones — mushrooms','kg'), D('Aceitunas sin hueso — pitted olives','kg'),
+  D('Maíz dulce — sweetcorn','kg'), D('Pepperoni — pepperoni slices','kg'), D('Jamón de pavo — turkey ham','kg'), D('Bacon (halal/pavo) — bacon','kg'), D('Atún — tinned tuna','kg'),
+  D('Gambas peladas — peeled prawns','kg'), D('Piña — pineapple chunks','kg'), D('Salchicha — sausage','kg'), D('Pollo crujiente rebozado — crispy breaded chicken','kg')]],
+ ['KEBAB / DÖNER', [
+  D('Cono döner de ternera — beef döner','kg'), D('Cono döner de pollo — chicken döner','kg'), D('Falafel — chickpea falafel','kg'), D('Seekh kebabs — minced-meat skewers','ud'),
+  D('Pan de kebab / döner — kebab bread','ud'), D('Pan de pita — thin pita','ud'), D('Tortilla dürüm / lavaş — dürüm wrap','ud'), D('Lahmacun bases — thin pizza bases','ud'),
+  D('Queso lonja — sliced cheese','kg'), D('Arroz basmati — basmati rice','kg')]],
+ ['KEBAB — VERDURAS', [
+  D('Lechuga iceberg — iceberg lettuce','ud'), D('Tomate — tomatoes','kg'), D('Cebolla roja / blanca — red / white onion','kg'), D('Pepinillos — pickles','kg'), D('Repollo — cabbage','kg'), D('Pepino fresco — fresh cucumber','kg')]],
+ ['BURGERS', [
+  D('Pan de hamburguesa — burger buns','ud'), D('Carne burger de ternera — beef patties','ud'), D('Pechuga de pollo — chicken breast','kg'), D('Pollo crujiente — crispy chicken','kg'), D('Queso lonja — sliced cheese','kg')]],
+ ['POLLO & FRITOS', [
+  D('Alitas de pollo — chicken wings','kg'), D('Nuggets de pollo — chicken nuggets','kg'), D('Palomitas de pollo — popcorn chicken','kg'), D('Tiras de pollo — chicken strips','kg'),
+  D('Calamares — breaded squid rings','kg'), D('Palitos de mozzarella — mozzarella sticks','kg'), D('Samosas — samosas (pollo/vegetal)','ud'), D('Pollo entero fresco — whole chicken','ud'),
+  D('Patatas fritas congeladas — frozen chips','kg'), D('Aceite de freidora — fryer oil','L')]],
+ ['ENSALADAS', [
+  D('Lechuga romana / mixta — lettuce','kg'), D('Tomate — tomatoes','kg'), D('Cebolla — onion','kg'), D('Atún — tuna','kg'), D('Aceitunas — olives','kg'), D('Maíz — sweetcorn','kg'),
+  D('Aceite de oliva virgen extra — extra virgin olive oil','L'), D('Vinagre / limón — vinegar / lemon','L')]],
+ ['SALSAS', [
+  D('Yogur natural / griego — plain/Greek yogurt','kg'), D('Mayonesa — mayonnaise','L'), D('Ketchup — ketchup','L'), D('Mostaza — mustard','L'), D('Salsa roja picante — hot chilli sauce','L'),
+  D('Salsa brava — brava sauce','L'), D('Alioli — garlic mayo','L'), D('Ajo fresco — fresh garlic','kg')]],
+ ['BEBIDAS', [
+  D('Latas de refresco — soft drink cans','ud'), D('Refresco 1 L — 1 L bottles','ud'), D('Agua mineral — bottled water','ud')]],
+];
+let S = load();
+function load(){ try{ const j = JSON.parse(localStorage.getItem(KEY)); if(j && j.length) return j; }catch(e){} return DEFAULTS.map(([t, items]) => ({ id: uid(), title: t, items })); }
+function save(){ localStorage.setItem(KEY, JSON.stringify(S)); }
+function fmtTotals(items, key){ const acc={}; items.forEach(it=>{ const v=parseFloat(it[key])||0; if(v>0) acc[it.unit]=(acc[it.unit]||0)+v; }); return Object.entries(acc).map(([u,v])=>`${+v.toFixed(2)} ${u}`).join(' · ') || '—'; }
+function render(){
+  let anyOrder=0, nItems=0; const allAcc={};
+  S.forEach(s=>s.items.forEach(it=>{ nItems++; const o=parseFloat(it.order)||0; if(o>0){ anyOrder++; allAcc[it.unit]=(allAcc[it.unit]||0)+o; } }));
+  document.getElementById('summary').innerHTML = `Pedir (order) mein: ${anyOrder} items` + `<span>${nItems} items total · ${Object.entries(allAcc).map(([u,v])=>`${+v.toFixed(2)} ${u}`).join(' · ')||'koi order nahi'}</span>`;
+  const L = document.getElementById('list');
+  L.innerHTML = S.map((s, si) => `
+    <div class="sec"><h2>${s.title}<span class="tot">Pedir: ${fmtTotals(s.items,'order')}<br>Tengo: ${fmtTotals(s.items,'have')}</span></h2>
+      <div class="head"><div>Item (click to rename)</div><div>Unit</div><div>Tengo (have)</div><div>Pedir (order)</div><div></div></div>
+      ${s.items.map((it, ii) => rowHTML(s, it, ii)).join('')}
+      <div class="row add"><input class="name-in" id="n-${s.id}" placeholder="Nuevo item — new item name"><select id="u-${s.id}">${UNITS.map(u=>`<option>${u}</option>`).join('')}</select><input class="num" id="h-${s.id}" type="number" min="0" step="0.5" placeholder="0"><input class="num order" id="o-${s.id}" type="number" min="0" step="0.5" placeholder="0"><button class="small primary" onclick="addItem('${s.id}')">+ Añadir</button></div>
+    </div>`).join('');
+  L.querySelectorAll('.row[data-id]').forEach(r => {
+    const id = r.dataset.id, it = find(id);
+    r.querySelector('.name').addEventListener('blur', e => { it.name = e.target.textContent.trim() || it.name; save(); render(); });
+    r.querySelector('.name').addEventListener('keydown', e => { if(e.key==='Enter'){ e.preventDefault(); e.target.blur(); } });
+    r.querySelector('select').addEventListener('change', e => { it.unit = e.target.value; save(); render(); });
+    r.querySelector('.have').addEventListener('input', e => { it.have = e.target.value; save(); document.getElementById('summary').innerHTML = '…'; });
+    r.querySelector('.have').addEventListener('change', () => render());
+    r.querySelector('.order').addEventListener('input', e => { it.order = e.target.value; save(); });
+    r.querySelector('.order').addEventListener('change', () => render());
+  });
+}
+function rowHTML(s, it, ii){
+  const zero = (parseFloat(it.order)||0)===0 ? ' zero' : '';
+  return `<div class="row${zero}" data-id="${it.id}"><div class="name hint" contenteditable="true" spellcheck="false">${it.name}</div><select>${UNITS.map(u=>`<option ${u===it.unit?'selected':''}>${u}</option>`).join('')}</select><input class="num have" type="number" min="0" step="0.5" value="${it.have||''}" placeholder="0"><input class="num order" type="number" min="0" step="0.5" value="${it.order||''}" placeholder="0"><button class="del" title="Delete" onclick="delItem('${it.id}')">✕</button></div>`;
+}
+function find(id){ for(const s of S){ const it=s.items.find(x=>x.id===id); if(it) return it; } }
+function addItem(sid){ const s=S.find(x=>x.id===sid); const n=document.getElementById('n-'+sid).value.trim(); if(!n){ alert('Item ka naam likho.'); return; }
+  s.items.push(D(n, document.getElementById('u-'+sid).value, document.getElementById('h-'+sid).value||0, document.getElementById('o-'+sid).value||0)); save(); render(); }
+function delItem(id){ if(!confirm('Delete this item?')) return; S.forEach(s=>{ s.items=s.items.filter(x=>x.id!==id); }); save(); render(); }
+function clearCol(col){ if(!confirm(`Clear all "${col==='have'?'Tengo':'Pedir'}" values?`)) return; S.forEach(s=>s.items.forEach(it=>{ it[col]=0; })); save(); render(); }
+function resetAll(){ if(!confirm('Reset to default items? (Your added items and quantities will be lost.)')) return; localStorage.removeItem(KEY); S = load(); render(); }
+function orderText(){ const lines=[]; S.forEach(s=>{ const rows=s.items.filter(it=>(parseFloat(it.order)||0)>0); if(rows.length){ lines.push(`*${s.title}*`); rows.forEach(it=>lines.push(`• ${it.name} — ${it.order} ${it.unit}`)); } });
+  return lines.length ? 'Dough and Doner — ORDER:\n' + lines.join('\n') : 'Koi order nahi likha.'; }
+function copyOrder(){ navigator.clipboard.writeText(orderText()).then(()=>alert('Copied!')); }
+render();
+</script>
+</body>
+</html>
