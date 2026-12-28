@@ -24,6 +24,15 @@
   .item.done .n { color: var(--muted-foreground, #9aa2ae); }
   .hide-done .item.done { display: none; }
   .note { font-size: 16px; color: var(--muted-foreground, #5d6675); margin: 6px 0 16px; }
+  @media (max-width: 720px) {
+    body { padding: 10px; font-size: 17px; }
+    h1 { font-size: 23px; } .sub { font-size: 14px; margin-bottom: 10px; }
+    button { font-size: 16px; padding: 8px 12px; }
+    .total { font-size: 17px; }
+    .sec h2 { font-size: 19px; padding: 10px 12px; }
+    .item { padding: 10px 12px; gap: 10px; } .item input { width: 26px; height: 26px; }
+    .item .t { font-size: 18px; } .item .n { font-size: 14px; }
+  }
   @media print { .tools, .note { display: none; } body { font-size: 16px; } .item.done { display: none; } .sec h2 { background: #000; } }
 </style>
 </head>
