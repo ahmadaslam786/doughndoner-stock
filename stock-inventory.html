@@ -143,11 +143,13 @@ const RAW = [
 const CATALOG = RAW.filter(([n], i) => !RAW.slice(0, i).some(([m]) => m === n)).map(([n, u]) => ({ n, u }));
 /* suppliers: { id, name, phone (WhatsApp), items[{id,name,unit,have,order}] } */
 const DEFAULT_SUPPLIERS = () => [
-  { id: uid(), name: 'Makro', phone: '+34616195358', items: [] },
-  { id: uid(), name: 'Pincho', phone: '', items: [] },
+  { id: uid(), name: 'Makro', phone: '+92332363542', items: [] },
+  { id: uid(), name: 'Meat&Spice', phone: '+34616195258', items: [] },
 ];
 let S = load();
-function load(){ try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && Array.isArray(j.suppliers) && j.suppliers.length) return j.suppliers; } catch (e) {} return DEFAULT_SUPPLIERS(); }
+function load(){ try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && Array.isArray(j.suppliers) && j.suppliers.length) {
+    let ch = false; j.suppliers.forEach(s => { if (s.name === 'Pincho') { s.name = 'Meat&Spice'; if (!s.phone) s.phone = '+34616195258'; ch = true; } if (s.name === 'Makro' && (!s.phone || s.phone === '+34616195358')) { s.phone = '+92332363542'; ch = true; } });
+    if (ch) localStorage.setItem(KEY, JSON.stringify(j)); return j.suppliers; } } catch (e) {} return DEFAULT_SUPPLIERS(); }
 function save(){ localStorage.setItem(KEY, JSON.stringify({ suppliers: S })); const d = new Date(); const el = document.getElementById('saved'); if (el) el.textContent = t('savedAt', { t: String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') }); }
 function exportStock(){ const blob = new Blob([JSON.stringify({ exported: new Date().toISOString(), suppliers: S }, null, 1)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'doughndoner-stock-' + new Date().toISOString().slice(0, 10) + '.json'; a.click(); }
 function importStock(inp){ const f = inp.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const d = JSON.parse(r.result);
