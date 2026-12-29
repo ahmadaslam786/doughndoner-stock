@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23F7D500'/%3E%3Ctext x='50' y='63' font-size='40' font-weight='bold' text-anchor='middle' fill='%2317120C' font-family='Arial Narrow,Helvetica,Arial,sans-serif'%3ED%26D%3C/text%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#17120C">
 <title>Ventas del día — Dough and Doner</title>
 <link rel="stylesheet" href="dd.css">
 </head><body class="no-bar">
@@ -96,7 +98,7 @@ function render() {
   if (filter === 'closing') { $('count').textContent = ''; $('list').innerHTML = ''; renderClosing(day_); return; }
   const e = entries(); const sum = e.reduce((s, x) => s + x.amount, 0);
   $('count').innerHTML = t(filter === 'sale' ? 'nSales' : 'nReceipts', { n: e.length }) + (filter === 'sale' && e.length ? ' · ' + Object.entries(methods).map(([m, v]) => m + ' ' + f(v)).join(' · ') : '');
-  $('list').innerHTML = e.map(x => `<div class="order"><div class="hd"><b>${x.time} · ${f(x.amount)} €</b><span class="badge ${x.kind === 'receipt' ? 'deliv' : ''}">${x.kind === 'receipt' ? t('receiptBadge') + methodName(x.method) : methodName(x.method)}</span></div><div class="cust">${x.desc}${x.ref ? t('orderHash') + x.ref : ''}</div>${x.note ? `<div class="note">📝 ${x.note}</div>` : ''}${x.photo ? `<img class="photo" src="${x.photo}" alt="" onclick="window.open(this.src)">` : ''}<div class="acts"><button class="bad" onclick="delEntry('${x.id}')">${t('deleteBtn')}</button></div></div>`).join('') || `<div class="note">${t('nothing')}</div>`;
+  $('list').innerHTML = e.map(x => `<div class="order"><div class="hd"><b>${x.time} · ${f(x.amount)} €</b><span class="badge ${x.kind === 'receipt' ? 'deliv' : ''}">${x.kind === 'receipt' ? t('receiptBadge') + methodName(x.method) : methodName(x.method)}</span></div><div class="cust">${x.desc}${x.ref ? t('orderHash') + x.ref : ''}</div>${x.note ? `<div class="note">${x.note}</div>` : ''}${x.photo ? `<img class="photo" src="${x.photo}" alt="" onclick="window.open(this.src)">` : ''}<div class="acts"><button class="bad" onclick="delEntry('${x.id}')">${t('deleteBtn')}</button></div></div>`).join('') || `<div class="note">${t('nothing')}</div>`;
 }
 function copyDay() {
   const d = $('date').value; const day_ = DD.sales().filter(s => s.date === d);

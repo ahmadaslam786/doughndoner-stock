@@ -2,24 +2,27 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23F7D500'/%3E%3Ctext x='50' y='63' font-size='40' font-weight='bold' text-anchor='middle' fill='%2317120C' font-family='Arial Narrow,Helvetica,Arial,sans-serif'%3ED%26D%3C/text%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Dough and Doner — Pizza Dough Recipe Card</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { font-family: 'Helvetica Neue', Arial, sans-serif; background: #f4efe6; color: #2b2118; padding: 24px; font-size: 15px; }
-  .page { max-width: 800px; margin: 0 auto; background: #fffdf8; border: 2px solid #2b2118; border-radius: 14px; overflow: hidden; }
-  .head { background: #2b2118; color: #f7e7c6; padding: 22px 30px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-  .head h1 { font-size: 26px; letter-spacing: 1px; }
-  .head .sub { font-size: 13px; color: #c9a227; margin-top: 4px; letter-spacing: 2px; }
+  :root { --brand:#F7D500; --gold:#F0A800; --red:#C41E1A; --ink:#17120C; --ink-2:#3A2F23; --bg:#FAF3E1; --card:#FFFDF6; --muted:#7A6A50; --bad:#A3141A; --font-head:"Barlow Condensed","Arial Narrow","Helvetica Neue",Arial,sans-serif; }
+  body { font-family: 'Helvetica Neue', Arial, sans-serif; background: var(--bg); color: var(--ink); padding: 24px; font-size: 15px; }
+  h1, h2, .badge, .strip .big, .calc .out b, .calc label, .tl th, .scheme th, #gate button, .head .home { font-family: var(--font-head); }
+  .page { max-width: 800px; margin: 0 auto; background: var(--card); border: 1.5px solid var(--ink); border-radius: 14px; overflow: hidden; }
+  .head { background: var(--ink); color: var(--brand); border-bottom: 3px solid var(--brand); padding: 22px 30px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .head h1 { font-size: 30px; letter-spacing: 1px; text-transform: uppercase; font-weight: 700; } .head h1 span { color: var(--red); }
+  .head .sub { font-size: 13px; color: var(--gold); margin-top: 4px; letter-spacing: 2px; }
   .head .right { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
-  .head .home { font-size: 14px; font-weight: 700; color: #f7e7c6; text-decoration: none; white-space: nowrap; }
-  .head .langbar { border-color: #c9a227; }
-  .badge { background: #c9a227; color: #2b2118; font-weight: 800; padding: 10px 16px; border-radius: 10px; font-size: 14px; text-align: center; line-height: 1.3; }
+  .head .home { font-size: 14px; font-weight: 700; color: var(--card); text-transform: uppercase; letter-spacing: .5px; text-decoration: none; white-space: nowrap; }
+  .head .langbar { border-color: var(--brand); color: var(--brand); } .head .langbar .lb.on { background: var(--brand); color: var(--ink) !important; }
+  .badge { background: var(--brand); color: var(--ink); border: 1.5px solid var(--ink); text-transform: uppercase; font-weight: 800; padding: 10px 16px; border-radius: 10px; font-size: 14px; text-align: center; line-height: 1.3; }
   .cols { display: grid; grid-template-columns: 1fr 1.25fr; gap: 0; }
   .ing { padding: 22px 26px; border-inline-end: 2px dashed #d8cbb2; }
   .method { padding: 22px 26px; }
-  h2 { font-size: 15px; letter-spacing: 2.5px; color: #c9a227; text-transform: uppercase; margin-bottom: 12px; border-bottom: 2px solid #c9a227; display: inline-block; padding-bottom: 4px; }
+  h2 { font-size: 18px; letter-spacing: 1.5px; color: var(--red); text-transform: uppercase; font-weight: 700; margin-bottom: 12px; border-bottom: 2px solid var(--gold); display: inline-block; padding-bottom: 4px; }
   table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
   td { padding: 7px 4px; border-bottom: 1px solid #eee4d0; }
   td:nth-child(2) { text-align: end; font-weight: 800; }
@@ -28,51 +31,51 @@
   .step { display: flex; gap: 12px; margin-bottom: 11px; align-items: flex-start; }
   .num { background: #2b2118; color: #f7e7c6; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; flex-shrink: 0; margin-top: 1px; }
   .step p { font-size: 14.5px; line-height: 1.5; }
-  .temp { background: #fff3d6; border: 1px solid #c9a227; border-radius: 6px; padding: 1px 8px; font-weight: 800; font-size: 13px; white-space: nowrap; }
+  .temp { background: #FFF4C2; border: 1px solid var(--gold); border-radius: 6px; padding: 1px 8px; font-weight: 800; font-size: 13px; white-space: nowrap; }
   .urdu { color: #8a7a5c; font-size: 13px; }
-  .strip { display: grid; grid-template-columns: repeat(4, 1fr); background: #2b2118; color: #f7e7c6; text-align: center; }
-  .strip div { padding: 14px 8px; border-inline-end: 1px solid #4a3f2e; }
+  .strip { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--ink); color: var(--card); text-align: center; }
+  .strip div { padding: 14px 8px; border-inline-end: 1px solid #3A2F23; }
   .strip div:last-child { border-inline-end: none; }
-  .strip .big { font-size: 19px; font-weight: 800; color: #c9a227; }
+  .strip .big { font-size: 21px; font-weight: 700; color: var(--brand); }
   .strip .lbl { font-size: 10.5px; letter-spacing: 1.5px; margin-top: 3px; }
-  .warn { margin: 20px 26px; background: #fdf0e3; border-inline-start: 5px solid #d97706; border-radius: 8px; padding: 14px 18px; font-size: 13.5px; line-height: 1.6; }
+  .warn { margin: 20px 26px; background: #FBE9E3; border-inline-start: 5px solid var(--red); border-radius: 8px; padding: 14px 18px; font-size: 13.5px; line-height: 1.6; }
   .warn b { color: #b45309; }
   .scheme { width: 100%; border-collapse: collapse; margin: 8px 0 10px; font-size: 13.5px; }
-  .scheme th { background: #f7e7c6; padding: 6px 8px; text-align: start; font-size: 11.5px; letter-spacing: 1px; }
+  .scheme th { background: #F6E9C4; padding: 6px 8px; text-align: start; font-size: 11.5px; letter-spacing: 1px; }
   .scheme td { padding: 7px 8px; border-bottom: 1px solid #eee4d0; }
   .scheme td:nth-child(2) { text-align: start; font-weight: 600; }
   .foot { text-align: center; font-size: 11.5px; color: #8a7a5c; padding: 14px; border-top: 1px dashed #d8cbb2; letter-spacing: 1px; }
   ul { margin: 4px 0 10px 18px; font-size: 13.5px; line-height: 1.6; }
   /* calculator */
-  .calc { padding: 18px 26px; border-bottom: 2px dashed #d8cbb2; background: #fbf6ea; }
+  .calc { padding: 18px 26px; border-bottom: 2px dashed #d8cbb2; background: #FFF6D6; }
   .calc .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 10px; }
   .calc label { display: block; font-size: 11.5px; letter-spacing: 1px; text-transform: uppercase; color: #8a7a5c; font-weight: 800; margin-bottom: 3px; }
-  .calc input, .calc select { width: 100%; font: inherit; font-size: 17px; font-weight: 800; padding: 8px 10px; border: 2px solid #2b2118; border-radius: 8px; background: #fff; color: #2b2118; }
-  .calc .first input { border-color: #c9a227; background: #fffbea; }
-  .calc .first label { color: #b45309; }
+  .calc input, .calc select { width: 100%; font: inherit; font-size: 17px; font-weight: 800; padding: 8px 10px; border: 1.5px solid var(--ink); border-radius: 8px; background: #fff; color: #2b2118; }
+  .calc .first input { border-color: var(--gold); background: #FFF4C2; }
+  .calc .first label { color: var(--red); }
   .calc input.pct { padding: 4px 6px; font-size: 14px; text-align: right; }
   .calc .out { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin: 8px 0 2px; }
-  .calc .out div { background: #2b2118; color: #f7e7c6; border-radius: 10px; padding: 8px 10px; text-align: center; }
-  .calc .out b { display: block; font-size: 18px; color: #c9a227; }
+  .calc .out div { background: var(--ink); color: var(--card); border-radius: 10px; padding: 8px 10px; text-align: center; }
+  .calc .out b { display: block; font-size: 20px; color: var(--brand); }
   .calc .out small { font-size: 10.5px; letter-spacing: 1px; }
   .calc .ing-name { border: 0; background: transparent; font: inherit; font-weight: 700; width: 100%; padding: 2px 0; color: #2b2118; border-bottom: 1px dashed #d8cbb2; }
   .calc td.pctcell { width: 86px; white-space: nowrap; }
-  .calc tr.total td { border-top: 2px solid #2b2118; font-weight: 800; }
+  .calc tr.total td { border-top: 2px solid var(--ink); font-weight: 800; }
   .tl { margin: 4px 0 0; }
-  .tl th { font-size: 11px; letter-spacing: 1px; text-align: start; padding: 6px 6px; background: #f7e7c6; }
+  .tl th { font-size: 11px; letter-spacing: 1px; text-align: start; padding: 6px 6px; background: #F6E9C4; }
   .tl td { padding: 7px 6px; font-size: 14px; vertical-align: top; }
-  .tl td.t { white-space: nowrap; font-weight: 800; color: #b45309; width: 92px; }
+  .tl td.t { white-space: nowrap; font-weight: 800; color: var(--red); width: 92px; }
   .tl td.d { white-space: nowrap; color: #8a7a5c; font-size: 12.5px; width: 58px; }
-  .remind { margin: 12px 26px; background: #fdf2f2; border-inline-start: 5px solid #b91c1c; border-radius: 8px; padding: 12px 18px; font-size: 14px; line-height: 1.55; }
+  .remind { margin: 12px 26px; background: #FBE9E3; border-inline-start: 5px solid var(--bad); border-radius: 8px; padding: 12px 18px; font-size: 14px; line-height: 1.55; }
   .remind b { color: #b91c1c; }
   .ok { color: #15803d; font-weight: 800; } .bad { color: #b91c1c; font-weight: 800; }
   /* password gate */
-  #gate { position: fixed; inset: 0; background: #2b2118; color: #f7e7c6; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 100; padding: 20px; text-align: center; }
+  #gate { position: fixed; inset: 0; background: var(--ink); color: var(--brand); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 100; padding: 20px; text-align: center; }
   #gate.hide { display: none; }
-  #gate h1 { font-size: 26px; margin-bottom: 6px; } #gate p { color: #c9a227; letter-spacing: 2px; font-size: 12px; margin-bottom: 20px; }
-  #gate input { font: inherit; font-size: 28px; letter-spacing: 12px; text-align: center; width: 220px; padding: 10px; border-radius: 10px; border: 2px solid #c9a227; background: #1b1510; color: #f7e7c6; }
-  #gate button { margin-top: 12px; font: inherit; font-weight: 800; padding: 10px 22px; border-radius: 10px; border: 0; background: #c9a227; color: #2b2118; cursor: pointer; }
-  #gate .langbar { margin-top: 18px; border-color: #c9a227; color: #f7e7c6; }
+  #gate h1 { font-size: 34px; margin-bottom: 6px; text-transform: uppercase; font-weight: 700; } #gate p { color: var(--gold); letter-spacing: 2px; font-size: 12px; margin-bottom: 20px; }
+  #gate input { font: inherit; font-size: 28px; letter-spacing: 12px; text-align: center; width: 220px; padding: 10px; border-radius: 10px; border: 2px solid var(--brand); background: #2A2218; color: var(--card); }
+  #gate button { margin-top: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; padding: 10px 22px; border-radius: 10px; border: 0; background: var(--brand); color: var(--ink); cursor: pointer; }
+  #gate .langbar { margin-top: 18px; border-color: var(--brand); color: var(--brand); }
   #gate .err { color: #f87171; height: 20px; margin-top: 10px; font-weight: 700; }
   #gate.shake { animation: sh .3s; } @keyframes sh { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
   @media print { body { background: #fff; padding: 0; } .page { border-radius: 0; border: none; } #gate { display: none !important; } .langbar, .head .home { display: none !important; } }
@@ -93,7 +96,7 @@
 <body>
 <!-- PASSWORD GATE -->
 <div id="gate">
-  <h1>🍕 Dough Recipe — Master</h1>
+  <h1>Dough Recipe — Master</h1>
   <p data-i18n="gateSub">SOLO PERSONAL · CONTRASEÑA</p>
   <input id="pw" type="password" inputmode="numeric" pattern="[0-9]*" placeholder="••••" autocomplete="off" onkeydown="if(event.key==='Enter')check()">
   <button onclick="check()" data-i18n="enter">Entrar</button>
@@ -104,7 +107,7 @@
 <div class="page">
   <div class="head">
     <div>
-      <h1>🍕 DOUGH AND DONER</h1>
+      <h1>DOUGH <span>&amp;</span> DONER</h1>
       <div class="sub">PIZZA DOUGH · MASTER RECIPE + CALCULATOR · ORIO</div>
     </div>
     <div class="right">

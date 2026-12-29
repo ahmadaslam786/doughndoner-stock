@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23F7D500'/%3E%3Ctext x='50' y='63' font-size='40' font-weight='bold' text-anchor='middle' fill='%2317120C' font-family='Arial Narrow,Helvetica,Arial,sans-serif'%3ED%26D%3C/text%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#17120C">
 <title>Pedidos — Dough and Doner</title>
 <link rel="stylesheet" href="dd.css">
 </head><body class="no-bar">
@@ -44,13 +46,13 @@ function orderCard(o) {
     <ul>${o.items.map(i => `<li>${i.qty} × ${i.size ? '(' + i.size + ') ' : ''}${i.name}</li>`).join('')}</ul>
     <div class="cust">${o.c.name || ''}${o.c.phone ? ` · <a href="tel:${o.c.phone.replace(/\s/g, '')}">📞 ${o.c.phone}</a>` : ''}</div>
     ${o.type === 'delivery' ? `<div class="addr">${addrText(o) || '—'}</div>` : ''}
-    ${o.notes ? `<div class="note">📝 ${o.notes}</div>` : ''}
+    ${o.notes ? `<div class="note">${o.notes}</div>` : ''}
     <div class="total">${t('total')} <b style="float:right">${DD.fmt(DD.orderTotal(o))}</b></div>
     <div class="acts">
       <button class="${done ? '' : 'ok'}" onclick="toggle('${o.id}')">${done ? t('reopen') : t('done')}</button>
       <button onclick="copyOrder('${o.id}')">${t('copy')}</button>
       <button class="wa" onclick="waOrder('${o.id}')">WhatsApp</button>
-      <button class="bad" onclick="del('${o.id}')">🗑</button>
+      <button class="bad" onclick="del('${o.id}')">${t('deleteBtn')}</button>
     </div></div>`;
 }
 function toggle(id) { const a = DD.orders(); const o = a.find(x => x.id === id); o.status = o.status === 'done' ? 'pending' : 'done'; DD.saveOrders(a); render(); }

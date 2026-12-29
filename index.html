@@ -2,35 +2,37 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#2b2118">
+<meta name="theme-color" content="#F7D500">
 <title>Dough and Doner — Gestión</title>
 <link rel="stylesheet" href="dd.css">
-<style>body{padding-bottom:30px} .brand{text-align:center;margin:8px 0 14px} .brand h1{margin:0;font-size:28px} .brand small{color:#8a7a5c} .foot{text-align:center;font-size:12px;color:#8a7a5c;margin-top:18px} .langrow{display:flex;justify-content:flex-end;margin-bottom:4px}</style>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍕</text></svg>">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23F7D500'/%3E%3Ctext x='50' y='63' font-size='40' font-weight='bold' text-anchor='middle' fill='%2317120C' font-family='Arial Narrow,Helvetica,Arial,sans-serif'%3ED%26D%3C/text%3E%3C/svg%3E">
 </head><body>
-<div class="langrow"><span data-lang></span></div>
-<div class="brand"><h1>Dough and Doner</h1><small data-i18n="tagline">Gestión del local · Orio</small></div>
-<div class="stats" id="stats"></div>
-<div class="hub">
-  <a class="wide" href="order.html"><span class="e">🧾</span><b data-i18n="hub_newOrder">Nuevo pedido</b><small data-i18n="hub_newOrder_s">Menú → cliente, calle, portal, puerta → guardar</small></a>
-  <a href="orders.html"><span class="e">📋</span><b data-i18n="hub_orders">Pedidos</b><small id="hOrders">Pendientes, hechos, buscar</small></a>
-  <a href="sales.html"><span class="e">💰</span><b data-i18n="hub_sales">Ventas del día</b><small id="hSales">Ventas, recibos, métodos</small></a>
-  <a href="streets.html"><span class="e">📍</span><b data-i18n="hub_streets">📍 Direcciones</b><small id="hStreets">Lista con buscador</small></a>
-  <a href="menu.html"><span class="e">📖</span><b data-i18n="hub_menu">Menú (clientes)</b><small data-i18n="hub_menu_s">Menú público + pedido por WhatsApp</small></a>
-  <a href="stock-inventory.html"><span class="e">📦</span><b data-i18n="hub_stock">Stock</b><small data-i18n="hub_stock_s">Tengo / Pedir</small></a>
-  <a href="dough-recipe-card.html"><span class="e">🍕</span><b data-i18n="hub_recipe">Dough recipe</b><small data-i18n="hub_recipe_s">Caputo · 48 h</small></a>
+<div class="hub-head">
+  <div class="top"><span data-lang></span></div>
+  <h1>Dough <span>&amp;</span> Doner</h1>
+  <small data-i18n="tagline">Gestión del local · Orio</small>
 </div>
-<div class="foot" data-i18n="foot">Los datos (pedidos, ventas, calles) se guardan en este dispositivo. Haz una copia de seguridad desde Pedidos o Ventas.</div>
+<div class="stats" id="stats"></div>
+<a class="hub-cta" href="order.html"><b data-i18n="hub_newOrder">Nuevo pedido</b><small data-i18n="hub_newOrder_s">Menú → cliente, calle, portal, puerta → guardar</small></a>
+<div class="hub">
+  <a href="orders.html"><b data-i18n="hub_orders">Pedidos</b><small id="hOrders">Pendientes, hechos, buscar</small></a>
+  <a href="sales.html"><b data-i18n="hub_sales">Ventas del día</b><small id="hSales">Ventas, recibos, métodos</small></a>
+  <a href="streets.html"><b data-i18n="hub_streets">Direcciones</b><small id="hStreets">Lista con buscador</small></a>
+  <a href="menu.html"><b data-i18n="hub_menu">Menú (clientes)</b><small data-i18n="hub_menu_s">Menú público + pedido por WhatsApp</small></a>
+  <a href="stock-inventory.html"><b data-i18n="hub_stock">Stock</b><small data-i18n="hub_stock_s">Tengo / Pedir</small></a>
+  <a href="dough-recipe-card.html"><b data-i18n="hub_recipe">Dough recipe</b><small data-i18n="hub_recipe_s">Caputo · 48 h</small></a>
+</div>
+<div class="note" style="margin-top:16px" data-i18n="foot">Los datos (pedidos, ventas, calles) se guardan en este dispositivo.</div>
 <script src="dd.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 DD.bootI18n('title_index');
 const o = DD.orders(), s = DD.sales(), today = DD.today();
 const pend = o.filter(x => x.status === 'pending').length; const todays = o.filter(x => x.date === today).length;
-const sales = s.filter(x => x.date === today && x.kind === 'sale').reduce((a, x) => a + x.amount, 0); const rec = s.filter(x => x.date === today && x.kind === 'receipt').reduce((a, x) => a + x.amount, 0);
+const sales = s.filter(x => x.date === today && x.kind === 'sale').reduce((a, x) => a + x.amount, 0);
 $('stats').innerHTML = `<div><b>${pend}</b><small>${t('statPending')}</small></div><div><b>${todays}</b><small>${t('statOrdersToday')}</small></div><div><b>${sales.toFixed(2).replace('.', ',')} €</b><small>${t('statSalesToday')}</small></div>`;
 $('hOrders').textContent = t('hub_orders_s', { p: pend, n: o.length });
-$('hSales').textContent = t('hub_sales_s', { n: s.filter(x => x.date === today).length, r: rec.toFixed(2).replace('.', ',') + ' €' });
+$('hSales').textContent = t('hub_sales_s', { n: s.filter(x => x.date === today).length, r: s.filter(x => x.date === today && x.kind === 'receipt').reduce((a, x) => a + x.amount, 0).toFixed(2).replace('.', ',') + ' €' });
 $('hStreets').textContent = t('hubAddrCount', { a: (DD.get('addresses', []) || []).length, s: DD.streets().length });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>

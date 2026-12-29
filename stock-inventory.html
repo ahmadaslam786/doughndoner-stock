@@ -6,69 +6,71 @@
 <title>Dough and Doner — Food Stock Inventory</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; }
-  body { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color: var(--foreground, #1b1f27); font-size: 19px; line-height: 1.4; margin: 0; padding: 16px; max-width: 1000px; }
-  .topbar { display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-bottom: 6px; }
-  .topbar a { font-size: 14px; font-weight: 700; color: #b45309; text-decoration: none; white-space: nowrap; }
-  h1 { font-size: 30px; margin: 0 0 4px; font-weight: 800; }
-  .sub { color: var(--muted-foreground, #5d6675); font-size: 16px; margin-bottom: 14px; }
+  :root { --brand:#F7D500; --brand-2:#FFE44D; --gold:#F0A800; --red:#C41E1A; --ink:#17120C; --ink-2:#3A2F23; --bg:#FAF3E1; --card:#FFFDF6; --line:#17120C; --muted:#7A6A50; --ok:#1F7A3A; --bad:#A3141A; --wa:#1FAF5A; --font-head:"Barlow Condensed","Arial Narrow","Helvetica Neue",Arial,sans-serif; }
+  body { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; background: var(--bg); color: var(--ink); font-size: 19px; line-height: 1.4; margin: 0; padding: 0 16px 30px; max-width: 1000px; }
+  header.top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 -16px 12px; padding: 14px 16px 12px; background: var(--ink); color: var(--brand); border-bottom: 3px solid var(--brand); }
+  header.top h1 { font-family: var(--font-head); font-size: 28px; margin: 0; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; line-height: 1; color: var(--brand); }
+  header.top .hr { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+  header.top .home { font-family: var(--font-head); font-size: 14px; font-weight: 700; color: var(--card); text-decoration: none; white-space: nowrap; text-transform: uppercase; letter-spacing: .5px; }
+  .sub { color: var(--muted); font-size: 16px; margin-bottom: 14px; }
   .tools { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
-  button { font: inherit; font-weight: 700; font-size: 17px; cursor: pointer; border: 1px solid var(--border, #cfd4dc); background: var(--card, #f3f4f7); color: var(--foreground, #1b1f27); padding: 9px 14px; border-radius: 10px; }
-  button.primary { background: var(--accent, #2b5bd7); color: #fff; border-color: var(--accent, #2b5bd7); }
-  button.wa { background: #25d366; border-color: #25d366; color: #063; }
-  button.mgrBtn { background: #2b5bd7; border-color: #2b5bd7; color: #fff; }
-  button.danger { color: #b42318; }
-  button.small { font-size: 15px; padding: 6px 10px; }
-  .summary { font-size: 20px; font-weight: 800; margin: 4px 0 6px; }
-  .summary span { color: var(--muted-foreground, #5d6675); font-weight: 600; font-size: 16px; display: block; }
-  .sec { border: 1px solid var(--border, #d7dbe3); border-radius: 14px; margin-bottom: 18px; background: var(--card, #f6f7fa); overflow: visible; }
-  .sup { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 12px 18px; background: #2b2118; color: #f7e7c6; border-radius: 13px 13px 0 0; flex-wrap: wrap; }
-  .sup h2 { font-size: 24px; margin: 0; padding: 2px 6px; border-radius: 6px; outline: none; font-weight: 800; }
-  .sup h2.hint::before { content: "✎ "; color: #c9a227; font-weight: 700; }
-  .sup h2:focus { background: #fff; color: #2b2118; box-shadow: 0 0 0 2px var(--accent, #2b5bd7) inset; }
-  .sup .rename { font-size: 12px; color: #c9a227; margin: 2px 6px 0; }
+  button { font-family: var(--font-head); font-weight: 700; font-size: 16px; cursor: pointer; border: 1.5px solid var(--ink); background: var(--card); color: var(--ink); padding: 9px 14px; border-radius: 10px; text-transform: uppercase; letter-spacing: .4px; line-height: 1.2; }
+  button.primary { background: var(--brand); color: var(--ink); border-color: var(--ink); }
+  button.wa { background: var(--wa); border-color: var(--wa); color: #fff; }
+  button.mgrBtn { background: var(--ink); border-color: var(--ink); color: var(--brand); }
+  button.danger { color: var(--bad); }
+  button.small { font-size: 14px; padding: 6px 10px; }
+  .summary { font-family: var(--font-head); font-size: 22px; font-weight: 700; margin: 4px 0 6px; }
+  .summary span { color: var(--muted); font-weight: 600; font-size: 15px; display: block; font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+  .sec { border: 1.5px solid var(--ink); border-radius: 14px; margin-bottom: 18px; background: var(--card); overflow: visible; }
+  .sup { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 12px 18px; background: var(--ink); color: var(--brand); border-radius: 12px 12px 0 0; flex-wrap: wrap; }
+  .sup h2 { font-family: var(--font-head); font-size: 26px; margin: 0; padding: 2px 6px; border-radius: 6px; outline: none; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--brand); }
+  .sup h2.hint::before { content: "✎ "; color: var(--gold); font-weight: 700; }
+  .sup h2:focus { background: #fff; color: var(--ink); box-shadow: 0 0 0 3px var(--brand) inset; }
+  .sup .rename { font-size: 12px; color: var(--gold); margin: 2px 6px 0; }
   .phoneRow { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
-  .phoneRow label { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: #c9a227; font-weight: 800; }
-  .phoneRow input { font: inherit; font-weight: 700; font-size: 16px; padding: 5px 10px; border-radius: 8px; border: 1px solid #c9a227; background: #1b1510; color: #f7e7c6; width: 170px; }
-  .sup .tot { font-size: 15px; color: #c9a227; font-weight: 700; text-align: end; margin-top: 4px; white-space: nowrap; }
-  .sup .del { background: transparent; border: 0; color: #f87171; font-size: 20px; padding: 2px 6px; margin-top: -2px; }
-  .supBtns { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 18px; border-bottom: 1px solid var(--border, #e3e6ec); background: #fff; }
+  .phoneRow label { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--gold); font-weight: 800; }
+  .phoneRow input { font: inherit; font-weight: 700; font-size: 16px; padding: 5px 10px; border-radius: 8px; border: 1.5px solid var(--gold); background: #2A2218; color: var(--card); width: 170px; }
+  .phoneFixed { font-weight: 800; font-size: 17px; color: var(--brand); padding: 2px 4px; white-space: nowrap; }
+  .sup .tot { font-family: var(--font-head); font-size: 16px; color: var(--gold); font-weight: 700; text-align: end; margin-top: 4px; white-space: nowrap; }
+  .sup .del { background: transparent; border: 0; color: #F08A8A; font-size: 20px; padding: 2px 6px; margin-top: -2px; }
+  .supBtns { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 18px; border-bottom: 1.5px solid var(--ink); background: #FFF4C2; }
   .head, .row { display: grid; grid-template-columns: 1fr 100px 120px 120px 44px; gap: 10px; align-items: center; padding: 10px 18px; }
-  .head { font-size: 14px; color: var(--muted-foreground, #5d6675); text-transform: uppercase; letter-spacing: 1px; border-top: 1px solid var(--border, #e3e6ec); }
-  .row { border-top: 1px solid var(--border, #e3e6ec); }
-  .row.add { background: #fff8e6; border-top: 2px dashed #e0c98a; grid-template-columns: 1fr 100px 120px 120px auto; position: relative; }
-  .empty { padding: 12px 18px; color: #5d6675; font-size: 15px; font-style: italic; border-top: 1px solid var(--border, #e3e6ec); }
+  .head { font-size: 14px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  .row { border-top: 1px solid #EFE4CC; }
+  .row.add { background: #FFF4C2; border-top: 2px dashed var(--gold); grid-template-columns: 1fr 100px 120px 120px auto; position: relative; }
+  .empty { padding: 12px 18px; color: var(--muted); font-size: 15px; font-style: italic; border-top: 1px solid #EFE4CC; }
   .name { font-weight: 800; font-size: 20px; outline: none; padding: 4px 6px; border-radius: 6px; }
-  .name:focus { background: #fff; box-shadow: 0 0 0 2px var(--accent, #2b5bd7) inset; }
-  .name.hint::before { content: "✎ "; color: #b8a47a; font-weight: 700; }
-  input.num, select, input.name-in { font: inherit; font-weight: 700; font-size: 19px; padding: 8px 10px; border: 1px solid var(--border, #cfd4dc); border-radius: 9px; background: #fff; color: var(--foreground, #1b1f27); width: 100%; }
+  .name:focus { background: #fff; box-shadow: 0 0 0 3px var(--brand) inset; }
+  .name.hint::before { content: "✎ "; color: var(--gold); font-weight: 700; }
+  input.num, select, input.name-in { font: inherit; font-weight: 700; font-size: 19px; padding: 8px 10px; border: 1.5px solid var(--ink-2); border-radius: 9px; background: #fff; color: var(--ink); width: 100%; }
   input.num { text-align: right; }
-  input.num.order { background: #fff4f4; }
-  .del.item { font-size: 22px; line-height: 1; padding: 6px 10px; color: #b42318; background: #fff; }
+  input.num.order { background: #FFF4C2; }
+  .del.item { font-size: 22px; line-height: 1; padding: 6px 10px; color: var(--bad); background: #fff; }
   /* type-ahead suggestions from the stock catalog */
   .ac { position: relative; }
-  .ac-pop { position: absolute; inset-inline: 0; top: 100%; z-index: 30; background: #fff; border: 1px solid #cfd4dc; border-radius: 0 0 10px 10px; max-height: 260px; overflow: auto; box-shadow: 0 10px 24px rgba(0,0,0,.14); margin-top: 2px; }
+  .ac-pop { position: absolute; inset-inline: 0; top: 100%; z-index: 30; background: #fff; border: 1.5px solid var(--ink); border-radius: 0 0 10px 10px; max-height: 260px; overflow: auto; box-shadow: 0 10px 24px rgba(23,18,12,.18); margin-top: 2px; }
   .ac-pop div { padding: 8px 12px; cursor: pointer; font-size: 16px; font-weight: 600; display: flex; justify-content: space-between; gap: 10px; }
-  .ac-pop div.on, .ac-pop div:hover { background: #fff1cc; }
-  .ac-pop .u { color: #8a7a5c; font-size: 13px; white-space: nowrap; }
-  .ac-pop .none { color: #5d6675; cursor: default; font-weight: 500; }
+  .ac-pop div.on, .ac-pop div:hover { background: var(--brand-2); }
+  .ac-pop .u { color: var(--muted); font-size: 13px; white-space: nowrap; }
+  .ac-pop .none { color: var(--muted); cursor: default; font-weight: 500; }
   .hide { display: none !important; }
-  .order-note { font-size: 16px; color: var(--muted-foreground, #5d6675); margin: 6px 0 14px; }
+  .order-note { font-size: 16px; color: var(--muted); margin: 6px 0 14px; }
   /* supplier tabs: pick the supplier first, then build its order below */
   .tabs { display: flex; gap: 8px; margin: 0 0 12px; overflow-x: auto; padding-bottom: 2px; }
-  .tabs button { white-space: nowrap; font-size: 16px; padding: 9px 14px; border-radius: 999px; border: 1.5px solid var(--border, #cfd4dc); background: #fff; color: var(--foreground, #1b1f27); display: flex; align-items: center; gap: 8px; }
-  .tabs button.on { background: #2b2118; color: #f7e7c6; border-color: #2b2118; }
-  .tabs button .cnt { font-size: 12px; background: #c9a227; color: #2b2118; border-radius: 999px; padding: 1px 7px; font-weight: 800; }
-  .tabs button.add { border-style: dashed; color: #b45309; }
-  .mgr { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 13px; color: #5d6675; font-weight: 800; flex-wrap: wrap; }
-  .mgr input { font: inherit; font-weight: 700; font-size: 16px; padding: 6px 10px; border: 1px solid #cfd4dc; border-radius: 8px; width: 180px; background: #fff; color: #1b1f27; }
-  .phoneFixed { font-weight: 800; font-size: 17px; color: inherit; padding: 2px 4px; white-space: nowrap; }
-  .mgr .phoneFixed { color: #1b1f27; border-bottom: 2px dotted #c9a227; }
+  .tabs button { white-space: nowrap; font-size: 16px; padding: 9px 14px; border-radius: 999px; border: 1.5px solid var(--ink); background: var(--card); color: var(--ink); display: flex; align-items: center; gap: 8px; }
+  .tabs button.on { background: var(--ink); color: var(--brand); border-color: var(--ink); }
+  .tabs button .cnt { font-size: 12px; background: var(--brand); color: var(--ink); border-radius: 999px; padding: 1px 7px; font-weight: 800; }
+  .tabs button.add { border-style: dashed; color: var(--red); }
+  .mgr { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 13px; color: var(--muted); font-weight: 800; flex-wrap: wrap; }
+  .mgr .phoneFixed { color: var(--ink); border-bottom: 2px dotted var(--gold); }
   @media (max-width: 720px) {
-    body { padding: 10px; font-size: 16px; }
-    h1 { font-size: 23px; } .sub { font-size: 14px; }
-    .tools button { font-size: 15px; padding: 8px 11px; }
-    .summary { font-size: 17px; } .summary span { font-size: 14px; }
-    .sup { padding: 10px 12px; } .sup h2 { font-size: 19px; } .sup .tot { font-size: 13px; text-align: start; }
+    body { padding: 0 10px 20px; font-size: 16px; }
+    header.top { margin: 0 -10px 10px; padding: 12px 10px 10px; flex-wrap: wrap; } header.top h1 { width: 100%; font-size: 22px; } header.top .hr { width: 100%; justify-content: space-between; }
+    .sub { font-size: 14px; }
+    .tools button { font-size: 14px; padding: 8px 11px; }
+    .summary { font-size: 18px; } .summary span { font-size: 14px; }
+    .sup { padding: 10px 12px; } .sup h2 { font-size: 20px; } .sup .tot { font-size: 13px; text-align: start; }
     .supBtns { padding: 8px 12px; } .supBtns button { font-size: 14px; padding: 7px 10px; }
     .head { display: none; }
     .row { grid-template-columns: 1fr 1fr 1fr 40px; grid-template-areas: "name name name del" "unit have order order"; gap: 6px 8px; padding: 10px 12px; }
@@ -88,18 +90,17 @@
   body.print-mode #printSheet { display: block; }
   .ps { font-family: Helvetica, Arial, sans-serif; color: #000; font-size: 13px; max-width: 800px; margin: 0 auto; padding: 10px; }
   .ps-head { display: flex; justify-content: space-between; gap: 12px; border-bottom: 2px solid #000; padding-bottom: 6px; margin-bottom: 10px; font-size: 12px; }
-  .ps h1 { font-size: 20px; margin: 0 0 10px; color: #000; }
+  .ps h1 { font-size: 20px; margin: 0 0 10px; color: #000; font-family: var(--font-head); }
   .ps table { width: 100%; border-collapse: collapse; margin-top: 6px; }
   .ps th, .ps td { border: 1px solid #000; padding: 6px 8px; text-align: start; font-size: 13px; }
   .ps th.q, .ps td.q { text-align: end; white-space: nowrap; width: 70px; }
   .ps .ps-foot { margin-top: 18px; font-size: 12px; color: #333; }
   .ps .sig { margin-top: 34px; font-size: 12px; }
-  @media print { body.print-mode > :not(#printSheet) { display: none !important; } body.print-mode #printSheet { display: block; } .ps tr { page-break-inside: avoid; } }
+  @media print { header.top, .tools, .order-note, .head, .del, .row.add, .sec h2 button { display: none !important; } body.print-mode > :not(#printSheet) { display: none !important; } body.print-mode #printSheet { display: block; } .ps tr { page-break-inside: avoid; } }
 </style>
 </head>
 <body>
-<div class="topbar"><span data-lang></span><a href="index.html" data-i18n="home">← Inicio</a></div>
-<h1 data-i18n="stockTitle">📦 Dough and Doner — Food Stock Inventory</h1>
+<header class="top"><h1 data-i18n="stockTitle">Stock</h1><div class="hr"><span data-lang></span><a class="home" href="index.html" data-i18n="home">← Inicio</a></div></header>
 <div class="sub" data-i18n="stockSub">Dos proveedores: Makro y Pincho.</div>
 <div class="tools">
   <button onclick="clearCol('have')" data-i18n="clearHave">Clear all "Tengo"</button>
@@ -269,7 +270,7 @@ function waManager(sid){
 }
 function pdfOrder(sid){
   const s = sup(sid); const rows = orderRows(s); if (!rows.length) return alert(t('nothingOrdered'));
-  document.getElementById('printSheet').innerHTML = `<div class="ps"><div class="ps-head"><b>🍕 Dough and Doner — Orio</b><span>${fmtDate()}</span></div><h1>${t('pdfTitle')} — ${esc(s.name)}</h1>
+  document.getElementById('printSheet').innerHTML = `<div class="ps"><div class="ps-head"><b>Dough &amp; Doner — Orio</b><span>${fmtDate()}</span></div><h1>${t('pdfTitle')} — ${esc(s.name)}</h1>
     <table><thead><tr><th>#</th><th>${t('pdfItem')}</th><th class="q">${t('pdfQty')}</th><th>${t('pdfUnit')}</th></tr></thead><tbody>${rows.map((it, i) => `<tr><td>${i + 1}</td><td>${esc(it.name)}</td><td class="q">${it.order}</td><td>${esc(it.unit)}</td></tr>`).join('')}</tbody></table>
     <div class="ps-foot">${t('pdfCount', { n: rows.length })} · ${t('waOrder').replace(/^💬 /, '')}: ${esc(s.phone || '—')}</div><div class="sig">${t('pdfSigned')} ____________________</div></div>`;
   document.body.classList.add('print-mode');
