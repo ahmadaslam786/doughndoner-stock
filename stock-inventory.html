@@ -15,6 +15,7 @@
   button { font: inherit; font-weight: 700; font-size: 17px; cursor: pointer; border: 1px solid var(--border, #cfd4dc); background: var(--card, #f3f4f7); color: var(--foreground, #1b1f27); padding: 9px 14px; border-radius: 10px; }
   button.primary { background: var(--accent, #2b5bd7); color: #fff; border-color: var(--accent, #2b5bd7); }
   button.wa { background: #25d366; border-color: #25d366; color: #063; }
+  button.mgrBtn { background: #2b5bd7; border-color: #2b5bd7; color: #fff; }
   button.danger { color: #b42318; }
   button.small { font-size: 15px; padding: 6px 10px; }
   .summary { font-size: 20px; font-weight: 800; margin: 4px 0 6px; }
@@ -58,6 +59,8 @@
   .tabs button.on { background: #2b2118; color: #f7e7c6; border-color: #2b2118; }
   .tabs button .cnt { font-size: 12px; background: #c9a227; color: #2b2118; border-radius: 999px; padding: 1px 7px; font-weight: 800; }
   .tabs button.add { border-style: dashed; color: #b45309; }
+  .mgr { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 13px; color: #5d6675; font-weight: 800; flex-wrap: wrap; }
+  .mgr input { font: inherit; font-weight: 700; font-size: 16px; padding: 6px 10px; border: 1px solid #cfd4dc; border-radius: 8px; width: 180px; background: #fff; color: #1b1f27; }
   @media (max-width: 720px) {
     body { padding: 10px; font-size: 16px; }
     h1 { font-size: 23px; } .sub { font-size: 14px; }
@@ -107,6 +110,7 @@
 <div class="summary" id="summary"></div>
 <div id="saved" style="font-size:13px;color:#15803d;font-weight:800;margin:-6px 0 8px" data-i18n="savedNote">Guardado ✓</div>
 <div class="tabs" id="tabs"></div>
+<div class="mgr"><label data-i18n="managerNo">Manager WhatsApp</label><input id="mgrNo" type="tel" inputmode="tel" placeholder="+34 …" onchange="setManager(this.value)"></div>
 <div id="list"></div>
 <div class="order-note" data-i18n="stockTip">Tip</div>
 <div id="printSheet"></div>
@@ -196,7 +200,7 @@ function supHtml(s){
         <div class="phoneRow"><label>${t('whatsappNo')}</label><input class="phone" type="tel" inputmode="tel" value="${esc(s.phone)}" placeholder="+34 …"></div></div>
       <div style="display:flex;align-items:flex-start;gap:6px"><div class="tot">${t('toOrder')}: ${fmtTotals(s.items, 'order')}<br>${t('have')}: ${fmtTotals(s.items, 'have')}</div><button class="del" title="${t('deleteBtn').replace('🗑 ', '')}" onclick="delSupplier('${s.id}')">✕</button></div>
     </div>
-    <div class="supBtns"><button class="small primary" onclick="copyOrder('${s.id}')">${t('copyOrderList')}</button><button class="small wa" onclick="waOrder('${s.id}')">${t('waOrder')}</button><button class="small" onclick="pdfOrder('${s.id}')">${t('pdfOrder')}</button></div>
+    <div class="supBtns"><button class="small primary" onclick="copyOrder('${s.id}')">${t('copyOrderList')}</button><button class="small wa" onclick="waOrder('${s.id}')">${t('waOrder')}</button><button class="small mgrBtn" onclick="waManager('${s.id}')">${t('managerBtn')}</button><button class="small" onclick="pdfOrder('${s.id}')">${t('pdfOrder')}</button></div>
     <div class="head"><div>${t('headItem')}</div><div>${t('headUnit')}</div><div>${t('have')}</div><div>${t('toOrder')}</div><div></div></div>
     ${s.items.length ? s.items.map(rowHTML).join('') : `<div class="empty">${t('emptyHint')}</div>`}
     <div class="row add"><div class="ac"><input class="name-in" id="n-${s.id}" placeholder="${t('itemPh')}" autocomplete="off" oninput="suggest('${s.id}')" onfocus="suggest('${s.id}')" onkeydown="acKey(event, '${s.id}')"><div class="ac-pop hide" id="ac-${s.id}"></div></div>
@@ -251,6 +255,17 @@ function waOrder(sid){
   const ph = String(s.phone || '').replace(/\D/g, ''); if (ph.length < 8) { alert(t('supPhoneNeeded')); const el = document.querySelector(`.sec[data-sid="${sid}"] .phone`); el && el.focus(); return; }
   open(`https://wa.me/${ph}?text=${encodeURIComponent(txt)}`, '_blank');
 }
+/* manager report: stock on hand + what to order, to the manager's WhatsApp (same number as Makro by default) */
+const MKEY = 'dd_stock_manager';
+function managerPhone(){ return localStorage.getItem(MKEY) || '+92332363542'; }
+function setManager(v){ localStorage.setItem(MKEY, String(v || '').trim()); }
+function waManager(sid){
+  const s = sup(sid); const have = s.items.filter(it => (parseFloat(it.have) || 0) > 0), ord = orderRows(s);
+  if (!have.length && !ord.length) return alert(t('nothingToShare'));
+  const ph = String(managerPhone()).replace(/\D/g, ''); if (ph.length < 8) { alert(t('managerPhoneNeeded')); document.getElementById('mgrNo').focus(); return; }
+  const txt = t('managerHead', { s: s.name, d: fmtDate() }) + (have.length ? t('haveSection') + have.map(it => `• ${it.name} — ${it.have} ${it.unit}`).join('\n') + '\n' : '') + (ord.length ? t('orderSection') + ord.map(it => `• ${it.name} — ${it.order} ${it.unit}`).join('\n') : '');
+  open(`https://wa.me/${ph}?text=${encodeURIComponent(txt)}`, '_blank');
+}
 function pdfOrder(sid){
   const s = sup(sid); const rows = orderRows(s); if (!rows.length) return alert(t('nothingOrdered'));
   document.getElementById('printSheet').innerHTML = `<div class="ps"><div class="ps-head"><b>🍕 Dough and Doner — Orio</b><span>${fmtDate()}</span></div><h1>${t('pdfTitle')} — ${esc(s.name)}</h1>
@@ -262,6 +277,7 @@ function pdfOrder(sid){
   setTimeout(() => { window.print(); setTimeout(done, 1500); }, 60);
 }
 render();
+document.getElementById('mgrNo').value = managerPhone();
 </script>
 </body>
 </html>
