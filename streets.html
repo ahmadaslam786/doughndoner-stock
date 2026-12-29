@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Calles de Orio — Dough and Doner</title>
+<link rel="stylesheet" href="dd.css">
+</head><body class="no-bar">
+<header class="top"><h1>🛣 Calles de Orio</h1><a class="home" href="index.html">← Inicio</a></header>
+<div class="sub">Lista de calles para el formulario de pedidos. Busca, añade o borra. Al pedir, escribe y la calle aparece sola.</div>
+<input id="q" type="search" placeholder="Buscar calle…" oninput="render()">
+<div class="row2" style="margin:10px 0"><input id="newSt" placeholder="Nueva calle / auzoa"><button class="primary" onclick="addSt()">+ Añadir</button></div>
+<div class="sub" id="count"></div>
+<div class="list" id="list"></div>
+<div class="note" style="margin-top:16px"><a href="#" onclick="resetSt();return false">Restaurar lista original de Orio (OpenStreetMap)</a> · <a href="#" onclick="DD.exportAll();return false">Copia de seguridad</a></div>
+<div id="toast"></div>
+<script src="dd.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+function render() {
+  const q = norm($('q').value.trim()); const st = DD.streets().slice().sort((a, b) => a.localeCompare(b, 'es'));
+  const m = st.filter(s => !q || norm(s).includes(q));
+  $('count').textContent = `${m.length} de ${st.length} calles`;
+  $('list').innerHTML = m.map(s => `<div class="st"><b>${s}</b><button class="sm bad" onclick="delSt('${s.replace(/'/g, "\\'")}')">Borrar</button></div>`).join('') || '<div class="note">Sin resultados.</div>';
+}
+function addSt() { const v = $('newSt').value.trim(); if (!v) return; const st = DD.streets(); if (st.includes(v)) return DD.toast('Ya existe'); st.push(v); DD.saveStreets(st); $('newSt').value = ''; render(); DD.toast('Calle añadida'); }
+function delSt(s) { DD.saveStreets(DD.streets().filter(x => x !== s)); render(); }
+function resetSt() { if (confirm('Restaurar la lista original? Se añaden las calles que falten (no se borran las tuyas).')) { DD.saveStreets([...new Set([...DEFAULT_STREETS, ...DD.streets()])]); render(); DD.toast('Lista restaurada'); } }
+render();
+</script>
+</body></html>

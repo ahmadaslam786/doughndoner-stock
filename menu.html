@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Menú — Dough and Doner · Orio</title>
+<link rel="stylesheet" href="dd.css">
+<style>.item .n{font-size:16px} .hero{text-align:center;margin:6px 0 10px} .hero h1{margin:0;font-size:30px;letter-spacing:.5px} .hero .sub{margin:4px 0 8px} .hero a{display:inline-block;margin:2px 4px 0;font-weight:800;text-decoration:none;color:#fff;background:#25d366;padding:8px 12px;border-radius:999px;font-size:14px} .hero a.tel{background:#2b2118;color:#f7e7c6}</style>
+</head><body>
+<div class="hero"><h1>Dough and Doner</h1><div class="sub">Kebab · Pizza · Hamburguesas — Aita Lertxundi kalea, Orio</div><a href="tel:+34943388318">📞 943 388 318</a> <a href="https://wa.me/34607068433" target="_blank">💬 WhatsApp</a></div>
+<input id="q" type="search" placeholder="Buscar: margarita, dürüm, alitas…" oninput="renderMenu()">
+<div id="menu"></div>
+<div class="bar" id="bar"><div class="info"><b id="barTotal">0,00 €</b><br><span id="barCount">0 productos</span></div><button id="barBtn" onclick="openCart()">Mi pedido</button></div>
+<div class="sheet hide" id="sheet" onclick="if(event.target===this)closeCart()">
+  <div class="panel">
+    <h3>Tu pedido</h3>
+    <div class="lines" id="lines"></div>
+    <label>Tu nombre</label><input id="cname" placeholder="Nombre">
+    <label>Teléfono</label><input id="cphone" type="tel" placeholder="6xx xxx xxx" inputmode="tel">
+    <label>Dirección (si es delivery)</label><input id="caddr" placeholder="Calle, portal, piso, puerta">
+    <label>Notas</label><textarea id="cnotes" placeholder="Sin cebolla, hora de entrega…"></textarea>
+    <div class="total" style="margin-top:12px">Total: <b id="cartTotal">0,00 €</b></div>
+    <button class="wa" style="width:100%;margin-top:10px;padding:14px" onclick="sendWa()">💬 Enviar pedido por WhatsApp</button>
+    <div class="note">También puedes llamar al <a href="tel:+34943388318">943 388 318</a>.</div>
+  </div>
+</div>
+<div id="toast"></div>
+<script src="dd.js"></script>
+<script>
+let cart = DD.get('cartPublic', []);
+const $ = id => document.getElementById(id);
+function renderMenu() {
+  const q = norm($('q').value.trim());
+  $('menu').innerHTML = MENU.filter(s => s.sec !== 'Pizzas — Extras' || true).map(s => {
+    const items = s.items.filter(i => !q || norm(i.n + ' ' + s.sec + ' ' + i.d).includes(q));
+    if (!items.length) return '';
+    return `<h2 class="sec">${s.sec}${s.note ? `<small>${s.note}</small>` : ''}</h2><div class="grid">` + items.map(i => {
+      const btns = typeof i.p === 'number' ? `<button onclick="add('${i.id}')">+ Añadir</button>` : `<button onclick="add('${i.id}','M')">+ M</button><button onclick="add('${i.id}','G')">+ G</button>`;
+      return `<div class="card item"><img loading="lazy" src="img/${i.img}.jpg" alt="${i.n}" onerror="this.style.visibility='hidden'"><div class="body"><div class="n">${i.n}</div><div class="d">${i.d || ''}</div><div class="p">${priceText(i)}</div><div class="btns">${btns}</div></div></div>`;
+    }).join('') + '</div>';
+  }).join('');
+}
+function add(id, size) {
+  const it = ITEM[id]; const line = cart.find(l => l.id === id && (l.size || '') === (size || ''));
+  if (line) line.qty++; else cart.push({ id, size: size || '', qty: 1, name: it.n, price: itemPrice(it, size) });
+  persist(); DD.toast((size ? size + ' · ' : '') + it.n + ' añadido');
+}
+function persist() { DD.set('cartPublic', cart); $('barTotal').textContent = DD.fmt(cartSum()); $('barCount').textContent = cart.reduce((s, l) => s + l.qty, 0) + ' productos'; renderLines(); }
+function cartSum() { return cart.reduce((s, l) => s + l.price * l.qty, 0); }
+function renderLines() {
+  $('lines').innerHTML = cart.length ? cart.map((l, i) => `<div class="line"><div><div class="nm">${l.size ? '(' + l.size + ') ' : ''}${l.name}</div><div class="pr">${DD.fmt(l.price)} c/u</div></div><div class="qty"><button onclick="chg(${i},-1)">−</button><span>${l.qty}</span><button onclick="chg(${i},1)">+</button></div></div>`).join('') : '<div class="note">Aún no hay productos.</div>';
+  $('cartTotal').textContent = DD.fmt(cartSum());
+}
+function chg(i, d) { cart[i].qty += d; if (cart[i].qty <= 0) cart.splice(i, 1); persist(); }
+function openCart() { $('sheet').classList.remove('hide'); renderLines(); }
+function closeCart() { $('sheet').classList.add('hide'); }
+function sendWa() {
+  if (!cart.length) return DD.toast('Añade algún producto');
+  const txt = `Hola Dough and Doner! Quiero pedir:\n` + cart.map(l => `• ${l.qty} × ${l.size ? '(' + l.size + ') ' : ''}${l.name}`).join('\n') + `\n*Total: ${DD.fmt(cartSum())}*` + ($('cname').value.trim() ? `\n👤 ${$('cname').value.trim()}` : '') + ($('cphone').value.trim() ? ` · 📞 ${$('cphone').value.trim()}` : '') + ($('caddr').value.trim() ? `\n📍 ${$('caddr').value.trim()}` : '') + ($('cnotes').value.trim() ? `\n📝 ${$('cnotes').value.trim()}` : '');
+  open(`https://wa.me/${SHOP.wa}?text=${encodeURIComponent(txt)}`, '_blank');
+}
+renderMenu(); persist();
+</script>
+</body></html>

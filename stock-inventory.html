@@ -62,8 +62,12 @@
   <button onclick="clearCol('have')">Clear all "Tengo"</button>
   <button onclick="clearCol('order')">Clear all "Pedir"</button>
   <button class="danger" onclick="resetAll()">Reset items</button>
+  <button onclick="exportStock()">💾 Backup (file)</button>
+  <button onclick="document.getElementById('impStock').click()">Importar</button>
+  <input type="file" id="impStock" accept=".json" style="display:none" onchange="importStock(this)">
 </div>
 <div class="summary" id="summary"></div>
+<div id="saved" style="font-size:13px;color:#15803d;font-weight:800;margin:-6px 0 8px">Guardado ✓ (items, nombres y cantidades se guardan solos en este teléfono)</div>
 <div id="list"></div>
 <div class="order-note">Tip: stock count ke baad "Tengo" bharo; jo kam hai woh "Pedir" mein likho → "Copy order list" se WhatsApp/Makro order tayyar.</div>
 
@@ -106,7 +110,9 @@ const DEFAULTS = [
 ];
 let S = load();
 function load(){ try{ const j = JSON.parse(localStorage.getItem(KEY)); if(j && j.length) return j; }catch(e){} return DEFAULTS.map(([t, items]) => ({ id: uid(), title: t, items })); }
-function save(){ localStorage.setItem(KEY, JSON.stringify(S)); }
+function save(){ localStorage.setItem(KEY, JSON.stringify(S)); const d=new Date(); const el=document.getElementById('saved'); if(el) el.textContent='Guardado ✓ '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+' — items, nombres y cantidades se guardan solos en este teléfono'; }
+function exportStock(){ const blob=new Blob([JSON.stringify({exported:new Date().toISOString(),stock:S},null,1)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='doughndoner-stock-'+new Date().toISOString().slice(0,10)+'.json'; a.click(); }
+function importStock(inp){ const f=inp.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!Array.isArray(d.stock)) throw 0; if(!confirm('Importar '+d.stock.reduce((n,s)=>n+s.items.length,0)+' items? Reemplaza la lista actual de este teléfono.')) return; localStorage.setItem(KEY,JSON.stringify(d.stock)); S=load(); render(); alert('Importado ✓'); }catch(e){ alert('Archivo no válido'); } }; r.readAsText(f); inp.value=''; }
 function fmtTotals(items, key){ const acc={}; items.forEach(it=>{ const v=parseFloat(it[key])||0; if(v>0) acc[it.unit]=(acc[it.unit]||0)+v; }); return Object.entries(acc).map(([u,v])=>`${+v.toFixed(2)} ${u}`).join(' · ') || '—'; }
 function render(){
   let anyOrder=0, nItems=0; const allAcc={};

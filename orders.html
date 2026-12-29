@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Pedidos — Dough and Doner</title>
+<link rel="stylesheet" href="dd.css">
+</head><body class="no-bar">
+<header class="top"><h1>📋 Pedidos</h1><a class="home" href="index.html">← Inicio</a></header>
+<div class="stats"><div><b id="sPend">0</b><small>pendientes</small></div><div><b id="sToday">0</b><small>pedidos hoy</small></div><div><b id="sSum">0 €</b><small>venta hoy (pedidos)</small></div></div>
+<div class="row2" style="margin-bottom:8px"><a href="order.html"><button class="accent" style="width:100%">+ Nuevo pedido</button></a><button onclick="exportTxt()">Copiar resumen</button></div>
+<input id="q" type="search" placeholder="Buscar: teléfono, nombre, calle, producto…" oninput="render()">
+<div class="tabs" id="tabs">
+  <button data-f="pending" class="on" onclick="setF('pending')">Pendientes</button>
+  <button data-f="today" onclick="setF('today')">Hoy</button>
+  <button data-f="all" onclick="setF('all')">Todos</button>
+  <button data-f="done" onclick="setF('done')">Hechos</button>
+</div>
+<div class="sub" id="count"></div>
+<div id="list"></div>
+<div class="note" style="margin-top:16px">Datos guardados en este dispositivo. <a href="#" onclick="DD.exportAll();return false"><b>Copia de seguridad (JSON)</b></a> — guarda el archivo en iCloud (DoughAndDoner/data) para que Hermes lo pueda leer. <a href="#" onclick="$('imp').click();return false">Importar</a>
+<input type="file" id="imp" accept=".json" class="hide" onchange="importAll(this)">
+<div id="toast"></div>
+
+<script src="dd.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+let filter = 'pending';
+function setF(f) { filter = f; document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.f === f)); render(); }
+function render() {
+  const q = norm($('q').value.trim()); const today = DD.today(); let orders = DD.orders();
+  $('sPend').textContent = orders.filter(o => o.status === 'pending').length;
+  const t = orders.filter(o => o.date === today); $('sToday').textContent = t.length; $('sSum').textContent = t.reduce((s, o) => s + DD.orderTotal(o), 0).toFixed(2).replace('.', ',') + ' €';
+  let list = orders.filter(o => filter === 'all' ? true : filter === 'pending' ? o.status === 'pending' : filter === 'done' ? o.status === 'done' : o.date === today);
+  if (q) list = list.filter(o => norm(JSON.stringify(o)).includes(q));
+  $('count').textContent = list.length + ' pedidos · ' + orders.length + ' en total';
+  $('list').innerHTML = list.map(orderCard).join('') || '<div class="note">Ningún pedido.</div>';
+}
+function addrText(o) { return [o.c.street && 'Calle: ' + o.c.street, o.c.bld && 'Edificio/Portal: ' + o.c.bld, o.c.floor && 'Piso: ' + o.c.floor, o.c.door && 'Puerta: ' + o.c.door].filter(Boolean).join(' · '); }
+function orderCard(o) {
+  const done = o.status === 'done';
+  return `<div class="order ${done ? 'done' : ''}">
+    <div class="hd"><b>#${o.id.slice(-4).toUpperCase()} · ${o.time}</b><span class="badge ${o.type === 'delivery' ? 'deliv' : ''}">${o.type === 'delivery' ? 'DELIVERY' : 'RECOGER'}${o.when ? ' · ' + o.when : ''}</span></div>
+    <ul>${o.items.map(i => `<li>${i.qty} × ${i.size ? '(' + i.size + ') ' : ''}${i.name}</li>`).join('')}</ul>
+    <div class="cust">${o.c.name || ''}${o.c.phone ? ` · <a href="tel:${o.c.phone.replace(/\s/g, '')}">📞 ${o.c.phone}</a>` : ''}</div>
+    ${o.type === 'delivery' ? `<div class="addr">${addrText(o) || '—'}</div>` : ''}
+    ${o.notes ? `<div class="note">📝 ${o.notes}</div>` : ''}
+    <div class="total">Total <b style="float:right">${DD.fmt(DD.orderTotal(o))}</b></div>
+    <div class="acts">
+      <button class="${done ? '' : 'ok'}" onclick="toggle('${o.id}')">${done ? '↩ Reabrir' : '✔ Hecho'}</button>
+      <button onclick="copyOrder('${o.id}')">📋 Copiar</button>
+      <button class="wa" onclick="waOrder('${o.id}')">WhatsApp</button>
+      <button class="bad" onclick="del('${o.id}')">🗑</button>
+    </div></div>`;
+}
+function toggle(id) { const a = DD.orders(); const o = a.find(x => x.id === id); o.status = o.status === 'done' ? 'pending' : 'done'; DD.saveOrders(a); render(); }
+function del(id) { if (!confirm('¿Borrar este pedido?')) return; DD.saveOrders(DD.orders().filter(x => x.id !== id)); render(); }
+function orderTxt(o) {
+  return `*Pedido #${o.id.slice(-4).toUpperCase()}* — ${o.date} ${o.time}${o.when ? ' · para ' + o.when : ''}\n${o.type === 'delivery' ? '🛵 DELIVERY' : '🏪 RECOGER'}\n` + o.items.map(i => `• ${i.qty} × ${i.size ? '(' + i.size + ') ' : ''}${i.name}`).join('\n') + `\n*Total: ${DD.fmt(DD.orderTotal(o))}*` + (o.c.name ? `\n👤 ${o.c.name}` : '') + (o.c.phone ? ` · 📞 ${o.c.phone}` : '') + (o.c.street ? `\n📍 ${[o.c.street, 'Edif./Portal ' + o.c.bld, o.c.floor && 'Piso ' + o.c.floor, 'Puerta ' + o.c.door].filter(x => x && !/Edif\.\/Portal $/.test(x) && !/Puerta $/.test(x)).join(', ')}` : '') + (o.notes ? `\n📝 ${o.notes}` : '');
+}
+function copyOrder(id) { const o = DD.orders().find(x => x.id === id); navigator.clipboard.writeText(orderTxt(o)).then(() => DD.toast('Copiado'), () => DD.toast('No se pudo copiar')); }
+function waOrder(id) { const o = DD.orders().find(x => x.id === id); open(`https://wa.me/${SHOP.wa}?text=${encodeURIComponent(orderTxt(o))}`, '_blank'); }
+function exportTxt() { const t = DD.orders().filter(o => o.status === 'pending'); navigator.clipboard.writeText(`*Pendientes ${DD.today()} — ${t.length}*\n\n` + t.map(orderTxt).join('\n\n---\n\n')).then(() => DD.toast('Resumen copiado'), () => DD.toast('No se pudo copiar')); }
+function importAll(inp) {
+  const f = inp.files[0]; if (!f) return; const r = new FileReader();
+  r.onload = () => { try { const d = JSON.parse(r.result); if (!confirm(`Importar backup: ${d.orders?.length || 0} pedidos, ${d.sales?.length || 0} ventas. ¿AÑADIR a los actuales? (Cancelar = no)`) ) return;
+      const ids = new Set(DD.orders().map(o => o.id)); const newO = (d.orders || []).filter(o => !ids.has(o.id)); DD.saveOrders([...newO, ...DD.orders()]);
+      const sids = new Set(DD.sales().map(s => s.id)); const newS = (d.sales || []).filter(s => !sids.has(s.id)); DD.saveSales([...DD.sales(), ...newS]);
+      if (Array.isArray(d.streets)) DD.saveStreets([...new Set([...DD.streets(), ...d.streets])]);
+      DD.toast(`Importados ${newO.length} pedidos, ${newS.length} ventas`); render(); } catch (e) { DD.toast('Archivo no válido'); } };
+  r.readAsText(f); inp.value = '';
+}
+render();
+</script>
+</body></html>

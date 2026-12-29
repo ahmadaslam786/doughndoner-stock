@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Ventas del día — Dough and Doner</title>
+<link rel="stylesheet" href="dd.css">
+</head><body class="no-bar">
+<header class="top"><h1>💰 Ventas del día</h1><a class="home" href="index.html">← Inicio</a></header>
+<div class="row3" style="align-items:center">
+  <button onclick="day(-1)">◀</button>
+  <input type="date" id="date" onchange="render()" style="text-align:center;font-weight:800">
+  <button onclick="day(1)">▶</button>
+</div>
+<button class="sm" style="margin-top:6px" onclick="$('date').value=DD.today();render()">Hoy</button>
+<div class="tabs">
+  <button data-f="sale" class="on" onclick="setF('sale')">Ventas</button>
+  <button data-f="receipt" onclick="setF('receipt')">Recibos / gastos</button>
+  <button data-f="closing" onclick="setF('closing')">Cierre de caja</button>
+</div>
+<div class="stats" id="totals"></div>
+<div class="card" id="entryCard" style="margin-bottom:12px">
+  <label>Concepto</label><input id="desc" placeholder="Ej: Venta mostrador / Kebabs · o recibo: Makro #1234">
+  <div class="row3">
+    <div><label>Importe € (calculadora: + y −)</label><input id="amount" inputmode="decimal" placeholder="12,5+8-3"></div>
+    <div><label id="methodLabel">Método</label><select id="method"><option>Efectivo</option><option>Tarjeta</option><option>Glovo</option><option>Uber Eats</option><option>Just Eat</option><option>Otro</option></select></div>
+    <div><label>Pedido #</label><input id="oref" placeholder="opcional" inputmode="text"></div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px">
+    <button class="sm" onclick="key('7')">7</button><button class="sm" onclick="key('8')">8</button><button class="sm" onclick="key('9')">9</button><button class="sm" onclick="key('+')">+</button><button class="sm" onclick="key('C')">C</button>
+    <button class="sm" onclick="key('4')">4</button><button class="sm" onclick="key('5')">5</button><button class="sm" onclick="key('6')">6</button><button class="sm" onclick="key('-')">−</button><button class="sm" style="grid-row:span 2" onclick="addEntry()">+ Añadir</button>
+    <button class="sm" onclick="key('1')">1</button><button class="sm" onclick="key('2')">2</button><button class="sm" onclick="key('3')">3</button><button class="sm" onclick="key('.')">,</button>
+    <button class="sm" style="grid-column:span 2" onclick="key('0')">0</button><button class="sm" onclick="key('=')">=</button><button class="sm" onclick="key('⌫')">⌫</button>
+  </div>
+  <label>Nota / nº recibo</label><input id="note" placeholder="opcional">
+  <div id="photoWrap"><label>Foto del recibo (opcional)</label><input type="file" id="photo" accept="image/*" capture="environment" onchange="takePhoto(this)"><img id="photoPrev" class="photo hide"></div>
+</div>
+<div class="card hide" id="closingCard" style="margin-bottom:12px"></div>
+<div class="sub" id="count"></div>
+<div id="list" class="list"></div>
+<div class="note" style="margin-top:16px">
+  <button class="sm" onclick="copyDay()">📋 Copiar resumen del día</button>
+  <button class="sm" onclick="DD.exportAll()">💾 Copia de seguridad (JSON)</button>
+  <a href="#" onclick="$('imp').click();return false">Importar</a>
+  <input type="file" id="imp" accept=".json" class="hide" onchange="importAll(this)">
+  <div style="margin-top:8px">Guarda el backup en iCloud → <b>DoughAndDoner/data</b> y Hermes podrá leerlo.</div>
+</div>
+<div id="toast"></div>
+<script src="dd.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+let filter = 'sale', photoData = '';
+$('date').value = DD.today();
+function day(d) { const x = new Date($('date').value + 'T00:00'); x.setDate(x.getDate() + d); $('date').value = x.toISOString().slice(0, 10); render(); }
+function setF(f) { filter = f; document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.f === f)); $('photoWrap').classList.toggle('hide', f !== 'receipt'); $('oref').closest('div').classList.toggle('hide', f !== 'sale'); $('entryCard').classList.toggle('hide', f === 'closing'); $('closingCard').classList.toggle('hide', f !== 'closing'); $('method').innerHTML = (f === 'receipt' ? ['Efectivo', 'Tarjeta'] : ['Efectivo', 'Tarjeta', 'Glovo', 'Uber Eats', 'Just Eat', 'Otro']).map(o => `<option>${o}</option>`).join(''); $('methodLabel').textContent = f === 'receipt' ? 'Pagado con' : 'Método'; render(); }
+/* calculator: expression with + and − (comma or dot decimals) */
+function evalExpr(s) { s = String(s || '').replace(/\s/g, '').replace(/,/g, '.'); if (!s) return NaN; if (!/^(\d+(\.\d+)?)([+\-]\d+(\.\d+)?)*$/.test(s)) return NaN; return s.split(/(?=[+\-])/).reduce((a, t) => a + parseFloat(t || 0), 0); }
+function key(k) { const i = $('amount'); if (k === 'C') i.value = ''; else if (k === '⌫') i.value = i.value.slice(0, -1); else if (k === '=') { const v = evalExpr(i.value); if (!isNaN(v)) i.value = String(+v.toFixed(2)).replace('.', ','); } else i.value += k; i.focus(); }
+function entries() { return DD.sales().filter(s => s.date === $('date').value && s.kind === filter).sort((a, b) => b.time.localeCompare(a.time)); }
+function takePhoto(inp) {
+  const f = inp.files[0]; if (!f) return; const img = new Image(); const r = new FileReader();
+  r.onload = () => { img.onload = () => { const c = document.createElement('canvas'); const k = Math.min(1, 1000 / Math.max(img.width, img.height)); c.width = img.width * k; c.height = img.height * k; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); photoData = c.toDataURL('image/jpeg', 0.7); $('photoPrev').src = photoData; $('photoPrev').classList.remove('hide'); }; img.src = r.result; }; r.readAsDataURL(f);
+}
+function addEntry() {
+  const a = evalExpr($('amount').value); if (!(a > 0)) return DD.toast('Pon el importe (números con + y −)');
+  const s = DD.sales(); s.push({ id: DD.uid(), date: $('date').value, time: DD.now(), kind: filter, desc: $('desc').value.trim(), amount: a, method: $('method').value, note: $('note').value.trim(), ref: $('oref').value.trim(), photo: filter === 'receipt' ? photoData : '' }); DD.saveSales(s);
+  ['desc', 'amount', 'note', 'oref'].forEach(i => $(i).value = ''); photoData = ''; $('photo').value = ''; $('photoPrev').classList.add('hide'); render(); DD.toast('Añadido ✔');
+}
+function delEntry(id) { if (!confirm('¿Borrar esta entrada?')) return; DD.saveSales(DD.sales().filter(x => x.id !== id)); render(); }
+function renderClosing(day_) {
+  const sales = day_.filter(s => s.kind === 'sale'), rec = day_.filter(s => s.kind === 'receipt');
+  const cashIn = sales.filter(s => s.method === 'Efectivo').reduce((a, x) => a + x.amount, 0), cardIn = sales.filter(s => s.method !== 'Efectivo').reduce((a, x) => a + x.amount, 0);
+  const cashOut = rec.filter(s => s.method !== 'Tarjeta').reduce((a, x) => a + x.amount, 0), cardOut = rec.filter(s => s.method === 'Tarjeta').reduce((a, x) => a + x.amount, 0);
+  const expected = cashIn - cashOut; const last = day_.filter(s => s.kind === 'closing').pop();
+  $('closingCard').innerHTML = `<h3 style="margin:0 0 8px;font-size:19px">Cierre de caja — ${$('date').value}</h3>
+  <div class="stats" style="grid-template-columns:1fr 1fr"><div><b>${cashIn.toFixed(2).replace('.', ',')} €</b><small>ventas efectivo</small></div><div><b>${cashOut.toFixed(2).replace('.', ',')} €</b><small>gastos en efectivo</small></div></div>
+  <div class="stats" style="grid-template-columns:1fr 1fr;margin-bottom:10px"><div><b>${cardIn.toFixed(2).replace('.', ',')} €</b><small>tarjeta + apps</small></div><div><b>${cardOut.toFixed(2).replace('.', ',')} €</b><small>gastos con tarjeta</small></div></div>
+  <div class="total" style="margin-bottom:10px">Efectivo esperado en caja: <b style="float:right">${expected.toFixed(2).replace('.', ',')} €</b></div>
+  <label>Efectivo contado en caja €</label><input id="counted" inputmode="decimal" placeholder="0,00" value="${last ? String(last.amount).replace('.', ',') : ''}" oninput="closingDiff(${expected})">
+  <div id="diff" style="font-weight:800;font-size:18px;margin:8px 0"></div>
+  <button class="accent" style="width:100%" onclick="saveClosing(${expected})">💾 Guardar cierre</button>
+  <div class="note">Guarda el cierre para dejar constancia; luego «Copiar resumen» para WhatsApp.</div>`;
+  closingDiff(expected);
+}
+function closingDiff(expected) { const c = evalExpr($('counted').value); const d = $('diff'); if (isNaN(c)) { d.textContent = ''; return; } const df = c - expected; d.className = ''; d.style.color = Math.abs(df) < 0.005 ? '#15803d' : '#b91c1c'; d.textContent = (Math.abs(df) < 0.005 ? '✓ Caja cuadra' : (df > 0 ? 'Sobran ' : 'Faltan ') + Math.abs(df).toFixed(2).replace('.', ',') + ' €'); }
+function saveClosing(expected) { const c = evalExpr($('counted').value); if (isNaN(c)) return DD.toast('Cuenta la caja'); const s = DD.sales().filter(x => !(x.date === $('date').value && x.kind === 'closing')); s.push({ id: DD.uid(), date: $('date').value, time: DD.now(), kind: 'closing', desc: 'Cierre de caja', amount: c, method: 'Efectivo', note: 'Esperado ' + expected.toFixed(2), ref: '', photo: '' }); DD.saveSales(s); render(); DD.toast('Cierre guardado ✓'); }
+function render() {
+  const day_ = DD.sales().filter(s => s.date === $('date').value); const sales = day_.filter(s => s.kind === 'sale').reduce((s, x) => s + x.amount, 0); const rec = day_.filter(s => s.kind === 'receipt').reduce((s, x) => s + x.amount, 0);
+  const methods = {}; day_.filter(s => s.kind === 'sale').forEach(s => methods[s.method] = (methods[s.method] || 0) + s.amount);
+  const closing = day_.filter(s => s.kind === 'closing').pop();
+  $('totals').innerHTML = `<div><b>${sales.toFixed(2).replace('.', ',')} €</b><small>ventas</small></div><div><b>${rec.toFixed(2).replace('.', ',')} €</b><small>recibos</small></div><div><b>${(sales - rec).toFixed(2).replace('.', ',')} €</b><small>neto${closing ? ' · caja ' + closing.amount.toFixed(2).replace('.', ',') : ''}</small></div>`;
+  if (filter === 'closing') { $('count').textContent = ''; $('list').innerHTML = ''; renderClosing(day_); return; }
+  const e = entries(); const sum = e.reduce((s, x) => s + x.amount, 0);
+  $('count').innerHTML = `${e.length} ${filter === 'sale' ? 'ventas' : 'recibos'}${filter === 'sale' && e.length ? ' · ' + Object.entries(methods).map(([m, v]) => m + ' ' + v.toFixed(2).replace('.', ',')).join(' · ') : ''}`;
+  $('list').innerHTML = e.map(x => `<div class="order"><div class="hd"><b>${x.time} · ${x.amount.toFixed(2).replace('.', ',')} €</b><span class="badge ${x.kind === 'receipt' ? 'deliv' : ''}">${x.kind === 'receipt' ? 'RECIBO · ' + x.method : x.method}</span></div><div class="cust">${x.desc}${x.ref ? ' · pedido #' + x.ref : ''}</div>${x.note ? `<div class="note">📝 ${x.note}</div>` : ''}${x.photo ? `<img class="photo" src="${x.photo}" onclick="window.open(this.src)">` : ''}<div class="acts"><button class="bad" onclick="delEntry('${x.id}')">🗑 Borrar</button></div></div>`).join('') || '<div class="note">Nada todavía.</div>';
+}
+function copyDay() {
+  const d = $('date').value; const day_ = DD.sales().filter(s => s.date === d);
+  const t = k => day_.filter(s => s.kind === k).reduce((s, x) => s + x.amount, 0);
+  const methods = {}; day_.filter(s => s.kind === 'sale').forEach(s => methods[s.method] = (methods[s.method] || 0) + s.amount);
+  const txt = `*Dough and Doner — ${d}*\nVentas: ${t('sale').toFixed(2)} € (${Object.entries(methods).map(([m, v]) => m + ' ' + v.toFixed(2)).join(', ') || '—'})\nRecibos: ${t('receipt').toFixed(2)} €\nNeto: ${(t('sale') - t('receipt')).toFixed(2)} €` + (() => { const c = day_.filter(s => s.kind === 'closing').pop(); return c ? `\n*Cierre:* contado ${c.amount.toFixed(2)} € · esperado ${c.note.replace('Esperado ', '')} €` : ''; })() + `\n\n*Ventas:*\n` + day_.filter(s => s.kind === 'sale').map(s => `• ${s.time} ${s.amount.toFixed(2)} € ${s.method} — ${s.desc}${s.ref ? ' (#' + s.ref + ')' : ''}`).join('\n') + `\n\n*Recibos:*\n` + day_.filter(s => s.kind === 'receipt').map(s => `• ${s.time} ${s.amount.toFixed(2)} € — ${s.desc}${s.note ? ' · ' + s.note : ''}`).join('\n');
+  navigator.clipboard.writeText(txt).then(() => DD.toast('Resumen copiado'), () => DD.toast('No se pudo copiar'));
+}
+function importAll(inp) {
+  const f = inp.files[0]; if (!f) return; const r = new FileReader();
+  r.onload = () => { try { const d = JSON.parse(r.result); if (!confirm(`Importar backup: ${d.orders?.length || 0} pedidos, ${d.sales?.length || 0} ventas? (se añaden a los actuales)`)) return;
+      const ids = new Set(DD.orders().map(o => o.id)); const newO = (d.orders || []).filter(o => !ids.has(o.id)); DD.saveOrders([...newO, ...DD.orders()]);
+      const sids = new Set(DD.sales().map(s => s.id)); const newS = (d.sales || []).filter(s => !sids.has(s.id)); DD.saveSales([...DD.sales(), ...newS]);
+      if (Array.isArray(d.streets)) DD.saveStreets([...new Set([...DD.streets(), ...d.streets])]); DD.toast(`Importados ${newO.length} pedidos, ${newS.length} ventas`); render(); } catch (e) { DD.toast('Archivo no válido'); } };
+  r.readAsText(f); inp.value = '';
+}
+setF('sale');
+</script>
+</body></html>

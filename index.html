@@ -1,24 +1,35 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
+<html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Dough and Doner — Docs</title>
-<style>
-  body { font-family: -apple-system, Helvetica, Arial, sans-serif; margin: 0; padding: 20px; background: #f4efe6; color: #2b2118; font-size: 20px; }
-  h1 { font-size: 28px; margin: 0 0 6px; }
-  .sub { color: #8a7a5c; margin-bottom: 22px; }
-  a.card { display: block; background: #fffdf8; border: 2px solid #2b2118; border-radius: 14px; padding: 18px 20px; margin-bottom: 14px; text-decoration: none; color: #2b2118; font-weight: 800; font-size: 22px; }
-  a.card small { display: block; font-weight: 500; font-size: 16px; color: #8a7a5c; margin-top: 4px; }
-  a.card:active { background: #f7e7c6; }
-</style>
-</head>
-<body>
-<h1>🍽️ Dough and Doner</h1>
-<div class="sub">Orio · kitchen docs (iPhone: Share → Add to Home Screen)</div>
-<a class="card" href="stock-inventory.html">📦 Food Stock Inventory<small>Tengo / Pedir — kg, ud, L · add & delete items</small></a>
-<a class="card" href="supply-checklist.html">🛒 Kitchen Supply Checklist<small>128 items · tick what you have / ordered</small></a>
-<a class="card" href="dough-recipe-card.html">🍕 Pizza Dough Recipe Card<small>Caputo · 48 h cold ferment</small></a>
-</body>
-</html>
+<meta name="theme-color" content="#2b2118">
+<title>Dough and Doner — Gestión</title>
+<link rel="stylesheet" href="dd.css">
+<style>body{padding-bottom:30px} .brand{text-align:center;margin:8px 0 14px} .brand h1{margin:0;font-size:28px} .brand small{color:#8a7a5c} .foot{text-align:center;font-size:12px;color:#8a7a5c;margin-top:18px}</style>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍕</text></svg>">
+</head><body>
+<div class="brand"><h1>Dough and Doner</h1><small>Gestión del local · Orio</small></div>
+<div class="stats" id="stats"></div>
+<div class="hub">
+  <a class="wide" href="order.html"><span class="e">🧾</span><b>Nuevo pedido</b><small>Menú con fotos → cliente, calle, portal, puerta → guardar</small></a>
+  <a href="orders.html"><span class="e">📋</span><b>Pedidos</b><small id="hOrders">Pendientes, hechos, buscar</small></a>
+  <a href="sales.html"><span class="e">💰</span><b>Ventas del día</b><small id="hSales">Ventas, recibos, métodos</small></a>
+  <a href="streets.html"><span class="e">🛣</span><b>Calles de Orio</b><small id="hStreets">Lista con buscador</small></a>
+  <a href="menu.html"><span class="e">📖</span><b>Menú (clientes)</b><small>Menú público + pedido por WhatsApp</small></a>
+  <a href="stock-inventory.html"><span class="e">📦</span><b>Stock</b><small>Tengo / Pedir</small></a>
+  <a href="supply-checklist.html"><span class="e">🛒</span><b>Checklist kitchen</b><small>128 items</small></a>
+  <a href="dough-recipe-card.html"><span class="e">🍕</span><b>Dough recipe</b><small>Caputo · 48 h</small></a>
+  <a href="credits.html"><span class="e">🖼</span><b>Fotos</b><small>Créditos de imágenes</small></a>
+</div>
+<div class="foot">Los datos (pedidos, ventas, calles) se guardan en este dispositivo. Haz una copia de seguridad desde Pedidos o Ventas.</div>
+<script src="dd.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const o = DD.orders(), s = DD.sales(), t = DD.today();
+const pend = o.filter(x => x.status === 'pending').length; const today = o.filter(x => x.date === t).length;
+const sales = s.filter(x => x.date === t && x.kind === 'sale').reduce((a, x) => a + x.amount, 0); const rec = s.filter(x => x.date === t && x.kind === 'receipt').reduce((a, x) => a + x.amount, 0);
+$('stats').innerHTML = `<div><b>${pend}</b><small>pendientes</small></div><div><b>${today}</b><small>pedidos hoy</small></div><div><b>${sales.toFixed(2).replace('.', ',')} €</b><small>ventas hoy</small></div>`;
+$('hOrders').textContent = `${pend} pendientes · ${o.length} en total`; $('hSales').textContent = `${s.filter(x => x.date === t).length} entradas hoy · recibos ${rec.toFixed(2).replace('.', ',')} €`; $('hStreets').textContent = `${DD.streets().length} calles`;
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body></html>
