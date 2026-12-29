@@ -14,54 +14,83 @@
   .tools { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
   button { font: inherit; font-weight: 700; font-size: 17px; cursor: pointer; border: 1px solid var(--border, #cfd4dc); background: var(--card, #f3f4f7); color: var(--foreground, #1b1f27); padding: 9px 14px; border-radius: 10px; }
   button.primary { background: var(--accent, #2b5bd7); color: #fff; border-color: var(--accent, #2b5bd7); }
+  button.wa { background: #25d366; border-color: #25d366; color: #063; }
   button.danger { color: #b42318; }
   button.small { font-size: 15px; padding: 6px 10px; }
-  .summary { font-size: 20px; font-weight: 800; margin: 4px 0 14px; }
+  .summary { font-size: 20px; font-weight: 800; margin: 4px 0 6px; }
   .summary span { color: var(--muted-foreground, #5d6675); font-weight: 600; font-size: 16px; display: block; }
-  .sec { border: 1px solid var(--border, #d7dbe3); border-radius: 14px; margin-bottom: 18px; background: var(--card, #f6f7fa); overflow: hidden; }
-  .sec h2 { font-size: 24px; margin: 0; padding: 12px 18px; background: #2b2118; color: #f7e7c6; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-  .sec h2 .tot { font-size: 16px; color: #c9a227; font-weight: 700; text-align: right; }
+  .sec { border: 1px solid var(--border, #d7dbe3); border-radius: 14px; margin-bottom: 18px; background: var(--card, #f6f7fa); overflow: visible; }
+  .sup { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 12px 18px; background: #2b2118; color: #f7e7c6; border-radius: 13px 13px 0 0; flex-wrap: wrap; }
+  .sup h2 { font-size: 24px; margin: 0; padding: 2px 6px; border-radius: 6px; outline: none; font-weight: 800; }
+  .sup h2.hint::before { content: "✎ "; color: #c9a227; font-weight: 700; }
+  .sup h2:focus { background: #fff; color: #2b2118; box-shadow: 0 0 0 2px var(--accent, #2b5bd7) inset; }
+  .sup .rename { font-size: 12px; color: #c9a227; margin: 2px 6px 0; }
+  .phoneRow { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .phoneRow label { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: #c9a227; font-weight: 800; }
+  .phoneRow input { font: inherit; font-weight: 700; font-size: 16px; padding: 5px 10px; border-radius: 8px; border: 1px solid #c9a227; background: #1b1510; color: #f7e7c6; width: 170px; }
+  .sup .tot { font-size: 15px; color: #c9a227; font-weight: 700; text-align: end; margin-top: 4px; white-space: nowrap; }
+  .sup .del { background: transparent; border: 0; color: #f87171; font-size: 20px; padding: 2px 6px; margin-top: -2px; }
+  .supBtns { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 18px; border-bottom: 1px solid var(--border, #e3e6ec); background: #fff; }
   .head, .row { display: grid; grid-template-columns: 1fr 100px 120px 120px 44px; gap: 10px; align-items: center; padding: 10px 18px; }
   .head { font-size: 14px; color: var(--muted-foreground, #5d6675); text-transform: uppercase; letter-spacing: 1px; border-top: 1px solid var(--border, #e3e6ec); }
   .row { border-top: 1px solid var(--border, #e3e6ec); }
-  .row.add { background: #fff8e6; border-top: 2px dashed #e0c98a; grid-template-columns: 1fr 100px 120px 120px auto; }
+  .row.add { background: #fff8e6; border-top: 2px dashed #e0c98a; grid-template-columns: 1fr 100px 120px 120px auto; position: relative; }
+  .empty { padding: 12px 18px; color: #5d6675; font-size: 15px; font-style: italic; border-top: 1px solid var(--border, #e3e6ec); }
   .name { font-weight: 800; font-size: 20px; outline: none; padding: 4px 6px; border-radius: 6px; }
   .name:focus { background: #fff; box-shadow: 0 0 0 2px var(--accent, #2b5bd7) inset; }
   .name.hint::before { content: "✎ "; color: #b8a47a; font-weight: 700; }
-  input.num, select { font: inherit; font-weight: 700; font-size: 19px; padding: 8px 10px; border: 1px solid var(--border, #cfd4dc); border-radius: 9px; background: #fff; color: var(--foreground, #1b1f27); width: 100%; }
+  input.num, select, input.name-in { font: inherit; font-weight: 700; font-size: 19px; padding: 8px 10px; border: 1px solid var(--border, #cfd4dc); border-radius: 9px; background: #fff; color: var(--foreground, #1b1f27); width: 100%; }
   input.num { text-align: right; }
   input.num.order { background: #fff4f4; }
-  input.name-in { font: inherit; font-weight: 700; font-size: 19px; padding: 8px 10px; border: 1px solid var(--border, #cfd4dc); border-radius: 9px; width: 100%; }
-  .del { font-size: 22px; line-height: 1; padding: 6px 10px; color: #b42318; background: #fff; }
+  .del.item { font-size: 22px; line-height: 1; padding: 6px 10px; color: #b42318; background: #fff; }
+  /* type-ahead suggestions from the stock catalog */
+  .ac { position: relative; }
+  .ac-pop { position: absolute; inset-inline: 0; top: 100%; z-index: 30; background: #fff; border: 1px solid #cfd4dc; border-radius: 0 0 10px 10px; max-height: 260px; overflow: auto; box-shadow: 0 10px 24px rgba(0,0,0,.14); margin-top: 2px; }
+  .ac-pop div { padding: 8px 12px; cursor: pointer; font-size: 16px; font-weight: 600; display: flex; justify-content: space-between; gap: 10px; }
+  .ac-pop div.on, .ac-pop div:hover { background: #fff1cc; }
+  .ac-pop .u { color: #8a7a5c; font-size: 13px; white-space: nowrap; }
+  .ac-pop .none { color: #5d6675; cursor: default; font-weight: 500; }
   .order-note { font-size: 16px; color: var(--muted-foreground, #5d6675); margin: 6px 0 14px; }
   @media (max-width: 720px) {
     body { padding: 10px; font-size: 16px; }
     h1 { font-size: 23px; } .sub { font-size: 14px; }
     .tools button { font-size: 15px; padding: 8px 11px; }
     .summary { font-size: 17px; } .summary span { font-size: 14px; }
-    .sec h2 { font-size: 19px; padding: 10px 12px; } .sec h2 .tot { font-size: 13px; }
+    .sup { padding: 10px 12px; } .sup h2 { font-size: 19px; } .sup .tot { font-size: 13px; text-align: start; }
+    .supBtns { padding: 8px 12px; } .supBtns button { font-size: 14px; padding: 7px 10px; }
     .head { display: none; }
     .row { grid-template-columns: 1fr 1fr 1fr 40px; grid-template-areas: "name name name del" "unit have order order"; gap: 6px 8px; padding: 10px 12px; }
     .row > .name { grid-area: name; font-size: 17px; line-height: 1.3; }
     .row > select { grid-area: unit; }
     .row > .have { grid-area: have; } .row > .order { grid-area: order; }
     .row > .del { grid-area: del; justify-self: end; }
-    input.num, select { font-size: 16px; padding: 7px 8px; min-width: 0; }
+    input.num, select, input.name-in { font-size: 16px; padding: 7px 8px; min-width: 0; }
     .row.add { grid-template-columns: 1fr 1fr; grid-template-areas: "name name" "unit have" "order btn"; }
     .row.add > :nth-child(1) { grid-area: name; } .row.add > :nth-child(2) { grid-area: unit; }
     .row.add > :nth-child(3) { grid-area: have; } .row.add > :nth-child(4) { grid-area: order; } .row.add > :nth-child(5) { grid-area: btn; justify-self: end; }
-    .row.add input.name-in { font-size: 16px; }
   }
-  @media print { .topbar, .tools, .order-note, .head, .del, .row.add, .sec h2 button { display: none !important; } .row { grid-template-columns: 1fr 100px 120px 120px; } .row.zero { display: none; } body { font-size: 16px; } input.num, select { border: none; background: transparent; } }
+  /* order list → PDF / print (only the sheet is printed) */
+  #printSheet { display: none; }
+  body.print-mode > :not(#printSheet) { display: none !important; }
+  body.print-mode { padding: 0; max-width: none; }
+  body.print-mode #printSheet { display: block; }
+  .ps { font-family: Helvetica, Arial, sans-serif; color: #000; font-size: 13px; max-width: 800px; margin: 0 auto; padding: 10px; }
+  .ps-head { display: flex; justify-content: space-between; gap: 12px; border-bottom: 2px solid #000; padding-bottom: 6px; margin-bottom: 10px; font-size: 12px; }
+  .ps h1 { font-size: 20px; margin: 0 0 10px; color: #000; }
+  .ps table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+  .ps th, .ps td { border: 1px solid #000; padding: 6px 8px; text-align: start; font-size: 13px; }
+  .ps th.q, .ps td.q { text-align: end; white-space: nowrap; width: 70px; }
+  .ps .ps-foot { margin-top: 18px; font-size: 12px; color: #333; }
+  .ps .sig { margin-top: 34px; font-size: 12px; }
+  @media print { body.print-mode > :not(#printSheet) { display: none !important; } body.print-mode #printSheet { display: block; } .ps tr { page-break-inside: avoid; } }
 </style>
 </head>
 <body>
 <div class="topbar"><span data-lang></span><a href="index.html" data-i18n="home">← Inicio</a></div>
 <h1 data-i18n="stockTitle">📦 Dough and Doner — Food Stock Inventory</h1>
-<div class="sub" data-i18n="stockSub">Har item mein <b>Tengo</b> = abhi kitna hai, <b>Pedir</b> = kitna mangwana hai (kg / ud / L). Naam pe click karke badal sakte ho, section ke neeche "+ Añadir" se naya item, ✕ se delete. Sab browser mein save rehta hai.</div>
+<div class="sub" data-i18n="stockSub">Dos proveedores: Makro y Pincho.</div>
 <div class="tools">
-  <button class="primary" onclick="copyOrder()" data-i18n="copyOrderList">Copy order list (text)</button>
-  <button onclick="window.print()" data-i18n="printList">Print order list</button>
+  <button class="primary" onclick="addSupplier()" data-i18n="newSupplierBtn">+ Proveedor</button>
   <button onclick="clearCol('have')" data-i18n="clearHave">Clear all "Tengo"</button>
   <button onclick="clearCol('order')" data-i18n="clearOrder">Clear all "Pedir"</button>
   <button class="danger" onclick="resetAll()" data-i18n="resetItems">Reset items</button>
@@ -70,98 +99,153 @@
   <input type="file" id="impStock" accept=".json" style="display:none" onchange="importStock(this)">
 </div>
 <div class="summary" id="summary"></div>
-<div id="saved" style="font-size:13px;color:#15803d;font-weight:800;margin:-6px 0 8px" data-i18n="savedNote">Guardado ✓ (items, nombres y cantidades se guardan solos en este teléfono)</div>
+<div id="saved" style="font-size:13px;color:#15803d;font-weight:800;margin:-6px 0 8px" data-i18n="savedNote">Guardado ✓</div>
 <div id="list"></div>
-<div class="order-note" data-i18n="stockTip">Tip: stock count ke baad "Tengo" bharo; jo kam hai woh "Pedir" mein likho → "Copy order list" se WhatsApp/Makro order tayyar.</div>
+<div class="order-note" data-i18n="stockTip">Tip</div>
+<div id="printSheet"></div>
 
 <script src="dd.js"></script>
 <script>
 DD.bootI18n('title_stock');
-const KEY = 'dd_stock_v1';
+const KEY = 'dd_stock_v2';
 const UNITS = ['kg','g','L','ml','ud','pack','caja'];
-const D = (name, unit, have=0, order=0) => ({ id: uid(), name, unit, have, order });
-let _u = 0; function uid(){ return 'i' + Date.now().toString(36) + (_u++); }
-const DEFAULTS = [
-  ['PIZZA — MASA', [
-  D('Harina de fuerza para pizza — strong bread flour','kg'), D('Levadura fresca — fresh yeast','kg'), D('Sal fina — fine salt','kg'), D('Azúcar — sugar','kg'),
-  D('Aceite de oliva suave — mild olive oil','L'), D('Semola para enharinar — semolina for dusting','kg'), D('Bolas de masa 280 g ya hechas — ready dough balls','ud')]],
-  ['PIZZA — SALSA Y QUESO', [
-  D('Tomate triturado — crushed tomatoes','kg'), D('Orégano seco — dried oregano','kg'), D('Ajo en polvo — garlic powder','kg'), D('Mozzarella rallada — grated mozzarella','kg'),
-  D('Queso para borde relleno — stuffed-crust cheese','kg'), D('Mezcla 4 Quesos — 4-cheese mix','kg'), D('Salsa barbacoa — BBQ sauce','L'), D('Nata para cocinar — cooking cream','L')]],
-  ['PIZZA — TOPPINGS', [
-  D('Pimiento verde — green pepper','kg'), D('Pimiento rojo — red pepper','kg'), D('Cebolla dulce — sweet onion','kg'), D('Champiñones — mushrooms','kg'), D('Aceitunas sin hueso — pitted olives','kg'),
-  D('Maíz dulce — sweetcorn','kg'), D('Pepperoni — pepperoni slices','kg'), D('Jamón de pavo — turkey ham','kg'), D('Bacon (halal/pavo) — bacon','kg'), D('Atún — tinned tuna','kg'),
-  D('Gambas peladas — peeled prawns','kg'), D('Piña — pineapple chunks','kg'), D('Salchicha — sausage','kg'), D('Pollo crujiente rebozado — crispy breaded chicken','kg')]],
-  ['KEBAB / DÖNER', [
-  D('Cono döner de ternera — beef döner','kg'), D('Cono döner de pollo — chicken döner','kg'), D('Falafel — chickpea falafel','kg'), D('Seekh kebabs — minced-meat skewers','ud'),
-  D('Pan de kebab / döner — kebab bread','ud'), D('Pan de pita — thin pita','ud'), D('Tortilla dürüm / lavaş — dürüm wrap','ud'), D('Lahmacun bases — thin pizza bases','ud'),
-  D('Queso lonja — sliced cheese','kg'), D('Arroz basmati — basmati rice','kg')]],
-  ['KEBAB — VERDURAS', [
-  D('Lechuga iceberg — iceberg lettuce','ud'), D('Tomate — tomatoes','kg'), D('Cebolla roja / blanca — red / white onion','kg'), D('Pepinillos — pickles','kg'), D('Repollo — cabbage','kg'), D('Pepino fresco — fresh cucumber','kg')]],
-  ['BURGERS', [
-  D('Pan de hamburguesa — burger buns','ud'), D('Carne burger de ternera — beef patties','ud'), D('Pechuga de pollo — chicken breast','kg'), D('Pollo crujiente — crispy chicken','kg'), D('Queso lonja — sliced cheese','kg')]],
-  ['POLLO & FRITOS', [
-  D('Alitas de pollo — chicken wings','kg'), D('Nuggets de pollo — chicken nuggets','kg'), D('Palomitas de pollo — popcorn chicken','kg'), D('Tiras de pollo — chicken strips','kg'),
-  D('Calamares — breaded squid rings','kg'), D('Palitos de mozzarella — mozzarella sticks','kg'), D('Samosas — samosas (pollo/vegetal)','ud'), D('Pollo entero fresco — whole chicken','ud'),
-  D('Patatas fritas congeladas — frozen chips','kg'), D('Aceite de freidora — fryer oil','L')]],
-  ['ENSALADAS', [
-  D('Lechuga romana / mixta — lettuce','kg'), D('Tomate — tomatoes','kg'), D('Cebolla — onion','kg'), D('Atún — tuna','kg'), D('Aceitunas — olives','kg'), D('Maíz — sweetcorn','kg'),
-  D('Aceite de oliva virgen extra — extra virgin olive oil','L'), D('Vinagre / limón — vinegar / lemon','L')]],
-  ['SALSAS', [
-  D('Yogur natural / griego — plain/Greek yogurt','kg'), D('Mayonesa — mayonnaise','L'), D('Ketchup — ketchup','L'), D('Mostaza — mustard','L'), D('Salsa roja picante — hot chilli sauce','L'),
-  D('Salsa brava — brava sauce','L'), D('Alioli — garlic mayo','L'), D('Ajo fresco — fresh garlic','kg')]],
-  ['BEBIDAS', [
-  D('Latas de refresco — soft drink cans','ud'), D('Refresco 1 L — 1 L bottles','ud'), D('Agua mineral — bottled water','ud')]],
+let _u = 0; const uid = () => 'i' + Date.now().toString(36) + (_u++);
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const sup = id => S.find(x => x.id === id);
+/* Stock catalog: only used for the type-ahead list when adding an item (pick one or type your own) */
+const RAW = [
+  ['Harina de fuerza para pizza — strong bread flour','kg'], ['Levadura fresca — fresh yeast','kg'], ['Sal fina — fine salt','kg'], ['Azúcar — sugar','kg'],
+  ['Aceite de oliva suave — mild olive oil','L'], ['Semola para enharinar — semolina for dusting','kg'], ['Bolas de masa 280 g ya hechas — ready dough balls','ud'],
+  ['Tomate triturado — crushed tomatoes','kg'], ['Orégano seco — dried oregano','kg'], ['Ajo en polvo — garlic powder','kg'], ['Mozzarella rallada — grated mozzarella','kg'],
+  ['Queso para borde relleno — stuffed-crust cheese','kg'], ['Mezcla 4 Quesos — 4-cheese mix','kg'], ['Salsa barbacoa — BBQ sauce','L'], ['Nata para cocinar — cooking cream','L'],
+  ['Pimiento verde — green pepper','kg'], ['Pimiento rojo — red pepper','kg'], ['Cebolla dulce — sweet onion','kg'], ['Champiñones — mushrooms','kg'], ['Aceitunas sin hueso — pitted olives','kg'],
+  ['Maíz dulce — sweetcorn','kg'], ['Pepperoni — pepperoni slices','kg'], ['Jamón de pavo — turkey ham','kg'], ['Bacon (halal/pavo) — bacon','kg'], ['Atún — tinned tuna','kg'],
+  ['Gambas peladas — peeled prawns','kg'], ['Piña — pineapple chunks','kg'], ['Salchicha — sausage','kg'], ['Pollo crujiente rebozado — crispy breaded chicken','kg'],
+  ['Cono döner de ternera — beef döner','kg'], ['Cono döner de pollo — chicken döner','kg'], ['Falafel — chickpea falafel','kg'], ['Seekh kebabs — minced-meat skewers','ud'],
+  ['Pan de kebab / döner — kebab bread','ud'], ['Pan de pita — thin pita','ud'], ['Tortilla dürüm / lavaş — dürüm wrap','ud'], ['Lahmacun bases — thin pizza bases','ud'],
+  ['Queso lonja — sliced cheese','kg'], ['Arroz basmati — basmati rice','kg'],
+  ['Lechuga iceberg — iceberg lettuce','ud'], ['Tomate — tomatoes','kg'], ['Cebolla roja / blanca — red / white onion','kg'], ['Pepinillos — pickles','kg'], ['Repollo — cabbage','kg'], ['Pepino fresco — fresh cucumber','kg'],
+  ['Pan de hamburguesa — burger buns','ud'], ['Carne burger de ternera — beef patties','ud'], ['Pechuga de pollo — chicken breast','kg'], ['Pollo crujiente — crispy chicken','kg'],
+  ['Alitas de pollo — chicken wings','kg'], ['Nuggets de pollo — chicken nuggets','kg'], ['Palomitas de pollo — popcorn chicken','kg'], ['Tiras de pollo — chicken strips','kg'],
+  ['Calamares — breaded squid rings','kg'], ['Palitos de mozzarella — mozzarella sticks','kg'], ['Samosas — samosas (pollo/vegetal)','ud'], ['Pollo entero fresco — whole chicken','ud'],
+  ['Patatas fritas congeladas — frozen chips','kg'], ['Aceite de freidora — fryer oil','L'],
+  ['Lechuga romana / mixta — lettuce','kg'], ['Vinagre / limón — vinegar / lemon','L'], ['Aceite de oliva virgen extra — extra virgin olive oil','L'],
+  ['Yogur natural / griego — plain/Greek yogurt','kg'], ['Mayonesa — mayonnaise','L'], ['Ketchup — ketchup','L'], ['Mostaza — mustard','L'], ['Salsa roja picante — hot chilli sauce','L'],
+  ['Salsa brava — brava sauce','L'], ['Alioli — garlic mayo','L'], ['Ajo fresco — fresh garlic','kg'],
+  ['Latas de refresco — soft drink cans','ud'], ['Refresco 1 L — 1 L bottles','ud'], ['Agua mineral — bottled water','ud'],
 ];
-/* default section titles are stored data; show them in the current language when known */
-const SEC_I18N = {
-  'PIZZA — MASA': ['PIZZA — MASA', 'PIZZA — DOUGH', 'پززا — ڈو'], 'PIZZA — SALSA Y QUESO': ['PIZZA — SALSA Y QUESO', 'PIZZA — SAUCE & CHEESE', 'پززا — ساس اور پنیر'],
-  'PIZZA — TOPPINGS': ['PIZZA — TOPPINGS', 'PIZZA — TOPPINGS', 'پززا — ٹاپنگز'], 'KEBAB / DÖNER': ['KEBAB / DÖNER', 'KEBAB / DÖNER', 'کباب / ڈونر'],
-  'KEBAB — VERDURAS': ['KEBAB — VERDURAS', 'KEBAB — VEG', 'کباب — سبزیاں'], 'BURGERS': ['BURGERS', 'BURGERS', 'برگرز'],
-  'POLLO & FRITOS': ['POLLO & FRITOS', 'CHICKEN & FRIED', 'چکن اور فرائیڈ'], 'ENSALADAS': ['ENSALADAS', 'SALADS', 'سلاد'], 'SALSAS': ['SALSAS', 'SAUCES', 'ساس'], 'BEBIDAS': ['BEBIDAS', 'DRINKS', 'مشروبات'],
-};
-const secTitle = s => SEC_I18N[s.title] ? L(SEC_I18N[s.title]) : s.title;
+const CATALOG = RAW.filter(([n], i) => !RAW.slice(0, i).some(([m]) => m === n)).map(([n, u]) => ({ n, u }));
+/* suppliers: { id, name, phone (WhatsApp), items[{id,name,unit,have,order}] } */
+const DEFAULT_SUPPLIERS = () => [
+  { id: uid(), name: 'Makro', phone: '+34616195358', items: [] },
+  { id: uid(), name: 'Pincho', phone: '', items: [] },
+];
 let S = load();
-function load(){ try{ const j = JSON.parse(localStorage.getItem(KEY)); if(j && j.length) return j; }catch(e){} return DEFAULTS.map(([t, items]) => ({ id: uid(), title: t, items })); }
-function save(){ localStorage.setItem(KEY, JSON.stringify(S)); const d=new Date(); const el=document.getElementById('saved'); if(el) el.textContent=t('savedAt',{t:String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}); }
-function exportStock(){ const blob=new Blob([JSON.stringify({exported:new Date().toISOString(),stock:S},null,1)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='doughndoner-stock-'+new Date().toISOString().slice(0,10)+'.json'; a.click(); }
-function importStock(inp){ const f=inp.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!Array.isArray(d.stock)) throw 0; if(!confirm(t('confirmImportStock',{n:d.stock.reduce((n,s)=>n+s.items.length,0)}))) return; localStorage.setItem(KEY,JSON.stringify(d.stock)); S=load(); render(); alert(t('importedOk')); }catch(e){ alert(t('invalidFile')); } }; r.readAsText(f); inp.value=''; }
-function fmtTotals(items, key){ const acc={}; items.forEach(it=>{ const v=parseFloat(it[key])||0; if(v>0) acc[it.unit]=(acc[it.unit]||0)+v; }); return Object.entries(acc).map(([u,v])=>`${+v.toFixed(2)} ${u}`).join(' · ') || '—'; }
+function load(){ try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && Array.isArray(j.suppliers) && j.suppliers.length) return j.suppliers; } catch (e) {} return DEFAULT_SUPPLIERS(); }
+function save(){ localStorage.setItem(KEY, JSON.stringify({ suppliers: S })); const d = new Date(); const el = document.getElementById('saved'); if (el) el.textContent = t('savedAt', { t: String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') }); }
+function exportStock(){ const blob = new Blob([JSON.stringify({ exported: new Date().toISOString(), suppliers: S }, null, 1)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'doughndoner-stock-' + new Date().toISOString().slice(0, 10) + '.json'; a.click(); }
+function importStock(inp){ const f = inp.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const d = JSON.parse(r.result);
+    const list = Array.isArray(d.suppliers) ? d.suppliers : Array.isArray(d.stock) ? [{ id: uid(), name: 'Importado', phone: '', items: d.stock.flatMap(s => s.items) }] : null; if (!list || !list.length) throw 0;
+    const n = list.reduce((a, s) => a + s.items.length, 0); if (!confirm(t('confirmImportStock', { n, s: list.length }))) return;
+    localStorage.setItem(KEY, JSON.stringify({ suppliers: list })); S = load(); render(); alert(t('importedOk')); } catch (e) { alert(t('invalidFile')); } }; r.readAsText(f); inp.value = ''; }
+function fmtTotals(items, key){ const acc = {}; items.forEach(it => { const v = parseFloat(it[key]) || 0; if (v > 0) acc[it.unit] = (acc[it.unit] || 0) + v; }); return Object.entries(acc).map(([u, v]) => `${+v.toFixed(2)} ${u}`).join(' · ') || '—'; }
+function fmtDate(){ const l = DD.lang(); try { return new Date().toLocaleDateString(l === 'ur' ? 'ur-PK' : l === 'es' ? 'es-ES' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return DD.today(); } }
+const orderRows = s => s.items.filter(it => (parseFloat(it.order) || 0) > 0);
+
 function render(){
-  let anyOrder=0, nItems=0; const allAcc={};
-  S.forEach(s=>s.items.forEach(it=>{ nItems++; const o=parseFloat(it.order)||0; if(o>0){ anyOrder++; allAcc[it.unit]=(allAcc[it.unit]||0)+o; } }));
-  document.getElementById('summary').innerHTML = t('sumOrder',{n:anyOrder}) + `<span>${t('sumTotal',{n:nItems})} · ${Object.entries(allAcc).map(([u,v])=>`${+v.toFixed(2)} ${u}`).join(' · ')||t('nothingToOrder')}</span>`;
+  let anyOrder = 0, nItems = 0; const allAcc = {};
+  S.forEach(s => s.items.forEach(it => { nItems++; const o = parseFloat(it.order) || 0; if (o > 0) { anyOrder++; allAcc[it.unit] = (allAcc[it.unit] || 0) + o; } }));
+  const perSup = S.map(s => `${esc(s.name)} ${orderRows(s).length}`).join(' · ');
+  document.getElementById('summary').innerHTML = t('sumOrder', { n: anyOrder }) + `<span>${t('sumTotal', { n: nItems })} · ${t('sumSuppliers', { s: S.length })} · ${perSup}${Object.keys(allAcc).length ? ' · ' + Object.entries(allAcc).map(([u, v]) => `${+v.toFixed(2)} ${u}`).join(' · ') : ''}</span>`;
   const listEl = document.getElementById('list');
-  listEl.innerHTML = S.map((s, si) => `
-    <div class="sec"><h2>${secTitle(s)}<span class="tot">${t('toOrder')}: ${fmtTotals(s.items,'order')}<br>${t('have')}: ${fmtTotals(s.items,'have')}</span></h2>
-      <div class="head"><div>${t('headItem')}</div><div>${t('headUnit')}</div><div>${t('have')}</div><div>${t('toOrder')}</div><div></div></div>
-      ${s.items.map((it, ii) => rowHTML(s, it, ii)).join('')}
-      <div class="row add"><input class="name-in" id="n-${s.id}" placeholder="${t('newItemPh')}"><select id="u-${s.id}">${UNITS.map(u=>`<option>${u}</option>`).join('')}</select><input class="num" id="h-${s.id}" type="number" min="0" step="0.5" placeholder="${t('have')}" inputmode="decimal"><input class="num order" id="o-${s.id}" type="number" min="0" step="0.5" placeholder="${t('toOrder')}" inputmode="decimal"><button class="small primary" onclick="addItem('${s.id}')">${t('add')}</button></div>
-    </div>`).join('');
-  listEl.querySelectorAll('.row[data-id]').forEach(r => {
-    const id = r.dataset.id, it = find(id);
-    r.querySelector('.name').addEventListener('blur', e => { it.name = e.target.textContent.trim() || it.name; save(); render(); });
-    r.querySelector('.name').addEventListener('keydown', e => { if(e.key==='Enter'){ e.preventDefault(); e.target.blur(); } });
-    r.querySelector('select').addEventListener('change', e => { it.unit = e.target.value; save(); render(); });
-    r.querySelector('.have').addEventListener('input', e => { it.have = e.target.value; save(); document.getElementById('summary').innerHTML = '…'; });
-    r.querySelector('.have').addEventListener('change', () => render());
-    r.querySelector('.order').addEventListener('input', e => { it.order = e.target.value; save(); });
-    r.querySelector('.order').addEventListener('change', () => render());
+  listEl.innerHTML = S.map(supHtml).join('');
+  listEl.querySelectorAll('.sec').forEach(sec => {
+    const s = sup(sec.dataset.sid);
+    sec.querySelector('h2.name').addEventListener('blur', e => { s.name = e.target.textContent.replace(/^✎\s*/, '').trim() || s.name; save(); render(); });
+    sec.querySelector('h2.name').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
+    sec.querySelector('.phone').addEventListener('change', e => { s.phone = e.target.value.trim(); save(); });
+    sec.querySelectorAll('.row[data-id]').forEach(r => {
+      const it = s.items.find(x => x.id === r.dataset.id);
+      r.querySelector('.name').addEventListener('blur', e => { it.name = e.target.textContent.replace(/^✎\s*/, '').trim() || it.name; save(); render(); });
+      r.querySelector('.name').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
+      r.querySelector('select').addEventListener('change', e => { it.unit = e.target.value; save(); render(); });
+      r.querySelector('.have').addEventListener('input', e => { it.have = e.target.value; save(); document.getElementById('summary').innerHTML = '…'; });
+      r.querySelector('.have').addEventListener('change', () => render());
+      r.querySelector('.order').addEventListener('input', e => { it.order = e.target.value; save(); });
+      r.querySelector('.order').addEventListener('change', () => render());
+    });
   });
 }
-function rowHTML(s, it, ii){
-  const zero = (parseFloat(it.order)||0)===0 ? ' zero' : '';
-  return `<div class="row${zero}" data-id="${it.id}"><div class="name hint" contenteditable="true" spellcheck="false">${it.name}</div><select>${UNITS.map(u=>`<option ${u===it.unit?'selected':''}>${u}</option>`).join('')}</select><input class="num have" type="number" min="0" step="0.5" value="${it.have||''}" placeholder="${t('have')}" inputmode="decimal"><input class="num order" type="number" min="0" step="0.5" value="${it.order||''}" placeholder="${t('toOrder')}" inputmode="decimal"><button class="del" title="${t('deleteBtn').replace('🗑 ','')}" onclick="delItem('${it.id}')">✕</button></div>`;
+function supHtml(s){
+  return `<div class="sec" data-sid="${s.id}">
+    <div class="sup">
+      <div><h2 class="name hint" contenteditable="true" spellcheck="false">${esc(s.name)}</h2><div class="rename">${t('renameHint')}</div>
+        <div class="phoneRow"><label>${t('whatsappNo')}</label><input class="phone" type="tel" inputmode="tel" value="${esc(s.phone)}" placeholder="+34 …"></div></div>
+      <div style="display:flex;align-items:flex-start;gap:6px"><div class="tot">${t('toOrder')}: ${fmtTotals(s.items, 'order')}<br>${t('have')}: ${fmtTotals(s.items, 'have')}</div><button class="del" title="${t('deleteBtn').replace('🗑 ', '')}" onclick="delSupplier('${s.id}')">✕</button></div>
+    </div>
+    <div class="supBtns"><button class="small primary" onclick="copyOrder('${s.id}')">${t('copyOrderList')}</button><button class="small wa" onclick="waOrder('${s.id}')">${t('waOrder')}</button><button class="small" onclick="pdfOrder('${s.id}')">${t('pdfOrder')}</button></div>
+    <div class="head"><div>${t('headItem')}</div><div>${t('headUnit')}</div><div>${t('have')}</div><div>${t('toOrder')}</div><div></div></div>
+    ${s.items.length ? s.items.map(rowHTML).join('') : `<div class="empty">${t('emptyHint')}</div>`}
+    <div class="row add"><div class="ac"><input class="name-in" id="n-${s.id}" placeholder="${t('itemPh')}" autocomplete="off" oninput="suggest('${s.id}')" onfocus="suggest('${s.id}')" onkeydown="acKey(event, '${s.id}')"><div class="ac-pop hide" id="ac-${s.id}"></div></div>
+      <select id="u-${s.id}">${UNITS.map(u => `<option>${u}</option>`).join('')}</select>
+      <input class="num" id="h-${s.id}" type="number" min="0" step="0.5" placeholder="${t('have')}" inputmode="decimal">
+      <input class="num order" id="o-${s.id}" type="number" min="0" step="0.5" placeholder="${t('toOrder')}" inputmode="decimal">
+      <button class="small primary" onclick="addItem('${s.id}')">${t('add')}</button></div>
+  </div>`;
 }
-function find(id){ for(const s of S){ const it=s.items.find(x=>x.id===id); if(it) return it; } }
-function addItem(sid){ const s=S.find(x=>x.id===sid); const n=document.getElementById('n-'+sid).value.trim(); if(!n){ alert(t('itemNameNeeded')); return; }
-  s.items.push(D(n, document.getElementById('u-'+sid).value, document.getElementById('h-'+sid).value||0, document.getElementById('o-'+sid).value||0)); save(); render(); }
-function delItem(id){ if(!confirm(t('confirmDelItem'))) return; S.forEach(s=>{ s.items=s.items.filter(x=>x.id!==id); }); save(); render(); }
-function clearCol(col){ if(!confirm(t('confirmClear',{c:col==='have'?t('have'):t('toOrder')}))) return; S.forEach(s=>s.items.forEach(it=>{ it[col]=0; })); save(); render(); }
-function resetAll(){ if(!confirm(t('confirmReset'))) return; localStorage.removeItem(KEY); S = load(); render(); }
-function orderText(){ const lines=[]; S.forEach(s=>{ const rows=s.items.filter(it=>(parseFloat(it.order)||0)>0); if(rows.length){ lines.push(`*${secTitle(s)}*`); rows.forEach(it=>lines.push(`• ${it.name} — ${it.order} ${it.unit}`)); } });
-  return lines.length ? t('orderHeader') + lines.join('\n') : t('nothingOrdered'); }
-function copyOrder(){ navigator.clipboard.writeText(orderText()).then(()=>alert(t('copiedOk'))); }
+function rowHTML(it){
+  const zero = (parseFloat(it.order) || 0) === 0 ? ' zero' : '';
+  return `<div class="row${zero}" data-id="${it.id}"><div class="name hint" contenteditable="true" spellcheck="false">${esc(it.name)}</div><select>${UNITS.map(u => `<option ${u === it.unit ? 'selected' : ''}>${u}</option>`).join('')}</select><input class="num have" type="number" min="0" step="0.5" value="${it.have || ''}" placeholder="${t('have')}" inputmode="decimal"><input class="num order" type="number" min="0" step="0.5" value="${it.order || ''}" placeholder="${t('toOrder')}" inputmode="decimal"><button class="del item" title="${t('deleteBtn').replace('🗑 ', '')}" onclick="delItem('${it.id}')">✕</button></div>`;
+}
+/* ---------- type-ahead: stock catalog dropdown while typing ---------- */
+const AC = {};
+const acPop = sid => document.getElementById('ac-' + sid);
+function suggest(sid){
+  const inp = document.getElementById('n-' + sid), pop = acPop(sid); const q = norm(inp.value.trim());
+  const list = CATALOG.filter(c => !q || norm(c.n).includes(q)).slice(0, 12);
+  AC[sid] = { list, idx: 0 };
+  pop.innerHTML = list.map((c, i) => `<div class="${i === 0 ? 'on' : ''}" onmousedown="event.preventDefault()" onclick="pick(${i}, '${sid}')"><span>${esc(c.n)}</span><span class="u">${c.u}</span></div>`).join('') || `<div class="none">${t('noResults2')}</div>`;
+  pop.classList.remove('hide');
+}
+function acMove(sid, d){ const a = AC[sid]; if (!a || !a.list.length) return; a.idx = (a.idx + d + a.list.length) % a.list.length; [...acPop(sid).children].forEach((el, i) => el.classList.toggle('on', i === a.idx)); const on = acPop(sid).children[a.idx]; on && on.scrollIntoView({ block: 'nearest' }); }
+function acKey(e, sid){
+  const a = AC[sid];
+  if (e.key === 'ArrowDown') { e.preventDefault(); acMove(sid, 1); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); acMove(sid, -1); }
+  else if (e.key === 'Enter') { if (a && a.list.length) { e.preventDefault(); pick(a.idx, sid); } }
+  else if (e.key === 'Escape') acPop(sid).classList.add('hide');
+}
+function pick(i, sid){ const c = AC[sid].list[i]; if (!c) return; document.getElementById('n-' + sid).value = c.n; const u = document.getElementById('u-' + sid); if (UNITS.includes(c.u)) u.value = c.u; acPop(sid).classList.add('hide'); document.getElementById('o-' + sid).focus(); }
+document.addEventListener('click', e => { if (!e.target.closest('.ac')) document.querySelectorAll('.ac-pop').forEach(p => p.classList.add('hide')); });
+/* ---------- items & suppliers ---------- */
+function addItem(sid){ const s = sup(sid); const n = document.getElementById('n-' + sid).value.trim(); if (!n) { alert(t('itemNameNeeded')); return; }
+  s.items.push({ id: uid(), name: n, unit: document.getElementById('u-' + sid).value, have: document.getElementById('h-' + sid).value || 0, order: document.getElementById('o-' + sid).value || 0 }); save(); render(); document.getElementById('n-' + sid).focus(); }
+function delItem(id){ if (!confirm(t('confirmDelItem'))) return; S.forEach(s => { s.items = s.items.filter(x => x.id !== id); }); save(); render(); }
+function addSupplier(){ S.push({ id: uid(), name: t('newSupplier') + ' ' + (S.length + 1), phone: '', items: [] }); save(); render(); const secs = document.querySelectorAll('.sec'); secs[secs.length - 1].scrollIntoView({ behavior: 'smooth' }); secs[secs.length - 1].querySelector('h2.name').focus(); }
+function delSupplier(sid){ const s = sup(sid); if (!confirm(t('confirmDelSupplier', { s: s.name, n: s.items.length }))) return; S = S.filter(x => x.id !== sid); if (!S.length) S = DEFAULT_SUPPLIERS(); save(); render(); }
+function clearCol(col){ if (!confirm(t('confirmClear', { c: col === 'have' ? t('have') : t('toOrder') }))) return; S.forEach(s => s.items.forEach(it => { it[col] = 0; })); save(); render(); }
+function resetAll(){ if (!confirm(t('confirmReset'))) return; localStorage.removeItem(KEY); S = load(); render(); }
+/* ---------- order list: copy text, WhatsApp to the supplier, PDF ---------- */
+function orderText(s){
+  const rows = orderRows(s); if (!rows.length) return '';
+  return t('waHead', { s: s.name, d: fmtDate() }) + rows.map(it => `• ${it.name} — ${it.order} ${it.unit}`).join('\n') + t('totalItems', { n: rows.length }) + t('sentFrom');
+}
+function copyOrder(sid){ const txt = orderText(sup(sid)); if (!txt) return alert(t('nothingOrdered')); navigator.clipboard.writeText(txt).then(() => alert(t('copiedOk'))); }
+function waOrder(sid){
+  const s = sup(sid); const txt = orderText(s); if (!txt) return alert(t('nothingOrdered'));
+  const ph = String(s.phone || '').replace(/\D/g, ''); if (ph.length < 8) { alert(t('supPhoneNeeded')); const el = document.querySelector(`.sec[data-sid="${sid}"] .phone`); el && el.focus(); return; }
+  open(`https://wa.me/${ph}?text=${encodeURIComponent(txt)}`, '_blank');
+}
+function pdfOrder(sid){
+  const s = sup(sid); const rows = orderRows(s); if (!rows.length) return alert(t('nothingOrdered'));
+  document.getElementById('printSheet').innerHTML = `<div class="ps"><div class="ps-head"><b>🍕 Dough and Doner — Orio</b><span>${fmtDate()}</span></div><h1>${t('pdfTitle')} — ${esc(s.name)}</h1>
+    <table><thead><tr><th>#</th><th>${t('pdfItem')}</th><th class="q">${t('pdfQty')}</th><th>${t('pdfUnit')}</th></tr></thead><tbody>${rows.map((it, i) => `<tr><td>${i + 1}</td><td>${esc(it.name)}</td><td class="q">${it.order}</td><td>${esc(it.unit)}</td></tr>`).join('')}</tbody></table>
+    <div class="ps-foot">${t('pdfCount', { n: rows.length })} · ${t('waOrder').replace(/^💬 /, '')}: ${esc(s.phone || '—')}</div><div class="sig">${t('pdfSigned')} ____________________</div></div>`;
+  document.body.classList.add('print-mode');
+  const done = () => { document.body.classList.remove('print-mode'); document.getElementById('printSheet').innerHTML = ''; window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done);
+  setTimeout(() => { window.print(); setTimeout(done, 1500); }, 60);
+}
 render();
 </script>
 </body>
