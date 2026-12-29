@@ -158,12 +158,12 @@ function rememberItem(n, u) { if (!n || CATALOG.some(c => catKey(c.n) === catKey
 function removeCatalogAt(i) { CUSTOM.splice(i, 1); DD.set('stockCatalog', CUSTOM); const sid = active().id; suggest(sid); const inp = document.getElementById('n-' + sid); inp.focus(); }
 /* suppliers: { id, name, phone (WhatsApp), items[{id,name,unit,have,order}] } */
 const DEFAULT_SUPPLIERS = () => [
-  { id: uid(), name: 'Makro', phone: '+92332363542', locked: true, items: [] },
+  { id: uid(), name: 'Makro', phone: '+34613456951', locked: true, items: [] },
   { id: uid(), name: 'Meat&Spice', phone: '+34616195358', items: [] },
 ];
 let S = load();
 function load(){ try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && Array.isArray(j.suppliers) && j.suppliers.length) {
-    let ch = false; j.suppliers.forEach(s => { if (s.name === 'Pincho') { s.name = 'Meat&Spice'; if (!s.phone) s.phone = '+34616195358'; ch = true; } if (s.name === 'Meat&Spice' && s.phone === '+34616195258') { s.phone = '+34616195358'; ch = true; } if (s.name === 'Makro' && (s.locked !== true || s.phone !== '+92332363542')) { s.phone = '+92332363542'; s.locked = true; ch = true; } });
+    let ch = false; j.suppliers.forEach(s => { if (s.name === 'Pincho') { s.name = 'Meat&Spice'; if (!s.phone) s.phone = '+34616195358'; ch = true; } if (s.name === 'Meat&Spice' && s.phone === '+34616195258') { s.phone = '+34616195358'; ch = true; } if (s.name === 'Makro' && (s.locked !== true || s.phone !== '+34613456951')) { s.phone = '+34613456951'; s.locked = true; ch = true; } });
     if (ch) localStorage.setItem(KEY, JSON.stringify(j)); return j.suppliers; } } catch (e) {} return DEFAULT_SUPPLIERS(); }
 function save(){ localStorage.setItem(KEY, JSON.stringify({ suppliers: S })); const d = new Date(); const el = document.getElementById('saved'); if (el) el.textContent = t('savedAt', { t: String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') }); }
 function exportStock(){ const blob = new Blob([JSON.stringify({ exported: new Date().toISOString(), suppliers: S, catalog: CUSTOM }, null, 1)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'doughndoner-stock-' + new Date().toISOString().slice(0, 10) + '.json'; a.click(); }
@@ -266,7 +266,7 @@ function waOrder(sid){
   open(`https://wa.me/${ph}?text=${encodeURIComponent(txt)}`, '_blank');
 }
 /* manager report: stock on hand + what to order, to the manager's WhatsApp. Number is fixed on purpose — never change it. */
-const MANAGER_PHONE = '+92332363542';
+const MANAGER_PHONE = '+34613456951';
 function managerPhone(){ return MANAGER_PHONE; }
 function waManager(sid){
   const s = sup(sid); const have = s.items.filter(it => (parseFloat(it.have) || 0) > 0), ord = orderRows(s);
