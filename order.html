@@ -99,12 +99,19 @@ function closeCart() { $('sheet').classList.add('hide'); }
 
 /* street search */
 function renderAddr() { const d = $('ctype').value === 'delivery'; $('addrWrap').classList.toggle('hide', !d); $('stCount').textContent = t('streetCount', { n: DD.streets().length }); }
+function addrList(){ const a = DD.get('addresses', []); return Array.isArray(a) ? a : []; }
+const escHtml = s => String(s || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 function streetSearch() {
   const q = norm($('cstreet').value.trim()); const all = DD.streets();
-  const m = q ? all.filter(s => norm(s).includes(q)) : all;
-  const pop = $('stPop'); pop.innerHTML = m.slice(0, 40).map(s => `<div onclick="pickStreet('${s.replace(/'/g, "\\'")}')">${s}</div>`).join('') || `<div style="color:#8a7a5c">${t('noResults')}</div>`;
+  const m = (q ? all.filter(s => norm(s).includes(q)) : all).slice(0, 30);
+  const adds = q ? addrList().filter(a => norm([a.name, a.phone, a.street, a.bld, a.floor, a.door].join(' ')).includes(q)).slice(0, 10) : [];
+  const pop = $('stPop');
+  pop.innerHTML = adds.map(a => `<div onclick="pickAddr('${a.id}')">📍 ${escHtml(a.name ? a.name + ' · ' : '')}${escHtml(a.street)} ${escHtml(a.bld)}${(a.floor || a.door) ? ' — ' + escHtml([a.floor, a.door].filter(Boolean).join(' · ')) : ''}${a.phone ? ' · 📞 ' + escHtml(a.phone) : ''}</div>`).join('')
+    + (adds.length && m.length ? '<div style="border-top:2px solid #e8dcc6"></div>' : '')
+    + (m.map(s => `<div onclick="pickStreet('${s.replace(/'/g, "\\'")}')">${s}</div>`).join('') || (!adds.length ? `<div style="color:#8a7a5c">${t('noResults')}</div>` : ''));
   pop.classList.remove('hide');
 }
+function pickAddr(id){ const a = addrList().find(x => x.id === id); if (!a) return; $('cstreet').value = a.street; $('cbld').value = a.bld || ''; $('cfloor').value = a.floor || ''; $('cdoor').value = a.door || ''; if (a.name && !$('cname').value) $('cname').value = a.name; if (a.phone && !$('cphone').value) $('cphone').value = a.phone; $('stPop').classList.add('hide'); }
 function pickStreet(s) { $('cstreet').value = s; $('stPop').classList.add('hide'); }
 function chip(k) { const txt = t(k); const n = $('cnotes'); const parts = n.value.split('\n').filter(x => x.trim()); if (!parts.includes(txt)) parts.push(txt); n.value = parts.join('\n'); n.focus(); }
 document.addEventListener('click', e => { if (!$('stPop').contains(e.target) && e.target !== $('cstreet')) $('stPop').classList.add('hide'); });
@@ -117,7 +124,8 @@ function saveOrder() {
     items: cart.map(l => ({ id: l.id, size: l.size, qty: l.qty, name: lineName(l), price: l.price })),
     c: { name: $('cname').value.trim(), phone: $('cphone').value.trim(), street, bld: $('cbld').value.trim(), floor: $('cfloor').value.trim(), door: $('cdoor').value.trim() }, notes: $('cnotes').value.trim() };
   const orders = DD.orders(); orders.unshift(o); DD.saveOrders(orders);
-  if (type === 'delivery' && street && $('saveStreet').checked) { const st = DD.streets(); if (!st.includes(street)) { st.push(street); DD.saveStreets(st); } }
+  if (type === 'delivery' && street && $('saveStreet').checked) { const st = DD.streets(); if (!st.includes(street)) { st.push(street); DD.saveStreets(st); }
+    const adds = addrList(); const k = norm([street, o.c.bld, o.c.floor, o.c.door].join('|')); if (!adds.some(a => norm([a.street, a.bld, a.floor, a.door].join('|')) === k)) { adds.unshift({ id: DD.uid(), name: o.c.name, phone: o.c.phone, street, bld: o.c.bld, floor: o.c.floor, door: o.c.door, note: '', lat: 0, lng: 0 }); DD.set('addresses', adds); } }
   cart = []; persist(); ['cname','cphone','cstreet','cbld','cfloor','cdoor','cnotes','ctime'].forEach(i => $(i).value = ''); $('ctype').value = 'recoger'; renderAddr(); closeCart();
   DD.toast(t('orderSaved')); setTimeout(() => location.href = 'orders.html', 700);
 }

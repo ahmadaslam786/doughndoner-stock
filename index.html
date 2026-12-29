@@ -15,7 +15,7 @@
   <a class="wide" href="order.html"><span class="e">🧾</span><b data-i18n="hub_newOrder">Nuevo pedido</b><small data-i18n="hub_newOrder_s">Menú → cliente, calle, portal, puerta → guardar</small></a>
   <a href="orders.html"><span class="e">📋</span><b data-i18n="hub_orders">Pedidos</b><small id="hOrders">Pendientes, hechos, buscar</small></a>
   <a href="sales.html"><span class="e">💰</span><b data-i18n="hub_sales">Ventas del día</b><small id="hSales">Ventas, recibos, métodos</small></a>
-  <a href="streets.html"><span class="e">🛣</span><b data-i18n="hub_streets">Calles de Orio</b><small id="hStreets">Lista con buscador</small></a>
+  <a href="streets.html"><span class="e">📍</span><b data-i18n="hub_streets">📍 Direcciones</b><small id="hStreets">Lista con buscador</small></a>
   <a href="menu.html"><span class="e">📖</span><b data-i18n="hub_menu">Menú (clientes)</b><small data-i18n="hub_menu_s">Menú público + pedido por WhatsApp</small></a>
   <a href="stock-inventory.html"><span class="e">📦</span><b data-i18n="hub_stock">Stock</b><small data-i18n="hub_stock_s">Tengo / Pedir</small></a>
   <a href="dough-recipe-card.html"><span class="e">🍕</span><b data-i18n="hub_recipe">Dough recipe</b><small data-i18n="hub_recipe_s">Caputo · 48 h</small></a>
@@ -31,7 +31,7 @@ const sales = s.filter(x => x.date === today && x.kind === 'sale').reduce((a, x)
 $('stats').innerHTML = `<div><b>${pend}</b><small>${t('statPending')}</small></div><div><b>${todays}</b><small>${t('statOrdersToday')}</small></div><div><b>${sales.toFixed(2).replace('.', ',')} €</b><small>${t('statSalesToday')}</small></div>`;
 $('hOrders').textContent = t('hub_orders_s', { p: pend, n: o.length });
 $('hSales').textContent = t('hub_sales_s', { n: s.filter(x => x.date === today).length, r: rec.toFixed(2).replace('.', ',') + ' €' });
-$('hStreets').textContent = t('nStreets', { n: DD.streets().length });
+$('hStreets').textContent = t('hubAddrCount', { a: (DD.get('addresses', []) || []).length, s: DD.streets().length });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>
 </body></html>

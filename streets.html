@@ -2,30 +2,140 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Calles de Orio — Dough and Doner</title>
+<title>Direcciones — Dough and Doner</title>
 <link rel="stylesheet" href="dd.css">
+<style>
+.tabs{margin-bottom:12px}
+.rider{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:13px;font-weight:800;color:var(--muted);flex-wrap:wrap}
+.rider input{width:170px;padding:6px 10px;font-size:16px;border-width:1px;border-radius:8px}
+.card.form{margin-bottom:12px}
+.form .row2,.form .row3{gap:8px}
+.addr .big{font-size:20px;font-weight:800;line-height:1.25;margin:4px 0}
+.addr .hd{margin-bottom:2px;flex-wrap:wrap}
+.addr .hd a{color:var(--accent);font-weight:700;text-decoration:none;white-space:nowrap}
+.addr .pinok{font-size:13px;color:var(--ok);font-weight:800}
+.addr .acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.addr .acts a.btn{display:inline-block;text-decoration:none;border:2px solid var(--line);border-radius:10px;padding:8px 12px;font-size:15px;font-weight:800;background:var(--card);color:var(--ink)}
+.addr .acts a.maps{background:var(--accent);border-color:var(--accent);color:#fff}
+.addr .acts button{font-size:14px;padding:8px 10px}
+.pinmsg{font-size:13px;font-weight:700;color:var(--ok);margin:6px 0}
+.pinmsg a{color:var(--bad);text-decoration:none;margin-inline-start:8px}
+@media (max-width:420px){.addr .big{font-size:18px}}
+</style>
 </head><body class="no-bar">
-<header class="top"><h1 data-i18n="streetsTitle">🛣 Calles de Orio</h1><div class="hr"><span data-lang></span><a class="home" href="index.html" data-i18n="home">← Inicio</a></div></header>
-<div class="sub" data-i18n="streetsSub">Lista de calles para el formulario de pedidos. Busca, añade o borra. Al pedir, escribe y la calle aparece sola.</div>
-<input id="q" type="search" data-i18n-ph="searchStreet" placeholder="Buscar calle…" oninput="render()">
-<div class="row2" style="margin:10px 0"><input id="newSt" data-i18n-ph="newStreet" placeholder="Nueva calle / auzoa"><button class="primary" onclick="addSt()" data-i18n="add">+ Añadir</button></div>
-<div class="sub" id="count"></div>
-<div class="list" id="list"></div>
-<div class="note" style="margin-top:16px"><a href="#" onclick="resetSt();return false" data-i18n="restore">Restaurar lista original de Orio (OpenStreetMap)</a> · <a href="#" onclick="DD.exportAll();return false" data-i18n="backup">Copia de seguridad</a></div>
+<header class="top"><h1 data-i18n="addrTitle">📍 Direcciones</h1><div class="hr"><span data-lang></span><a class="home" href="index.html" data-i18n="home">← Inicio</a></div></header>
+<div class="sub" data-i18n="addrSub">Busca por nombre, teléfono, calle o número.</div>
+<div class="tabs" id="tabs">
+  <button data-f="addr" class="on" onclick="setTab('addr')" data-i18n="tabDirecciones">Direcciones</button>
+  <button data-f="st" onclick="setTab('st')" data-i18n="tabCalles">Calles</button>
+</div>
+
+<div id="paneAddr">
+  <input id="q" type="search" data-i18n-ph="searchAddr" placeholder="Buscar: nombre, teléfono, calle, nº…" oninput="renderAddr()">
+  <div class="rider"><label data-i18n="riderNo">Rider WhatsApp</label><input id="riderNo" type="tel" inputmode="tel" placeholder="+34 …"></div>
+  <div class="card form" id="form">
+    <h3 id="formTitle" style="margin:0 0 8px" data-i18n="newAddr">Nueva dirección</h3>
+    <div class="row2"><div><label data-i18n="name">Nombre</label><input id="fname"></div><div><label data-i18n="phone">Teléfono</label><input id="fphone" type="tel" inputmode="tel"></div></div>
+    <label data-i18n="street">Calle</label>
+    <div class="sugg"><input id="fstreet" autocomplete="off" data-i18n-ph="streetPh" placeholder="Escribe para buscar calle…" oninput="streetSugg()" onfocus="streetSugg()"><div class="pop hide" id="fpop"></div></div>
+    <div class="row3"><div><label data-i18n="nBld">Nº / Portal</label><input id="fbld" inputmode="numeric"></div><div><label data-i18n="floor">Piso</label><input id="ffloor"></div><div><label data-i18n="doorLbl">Puerta</label><input id="fdoor"></div></div>
+    <label data-i18n="note">Nota</label><input id="fnote">
+    <div class="pinmsg hide" id="pinmsg"></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button class="sm" onclick="pinHere()" data-i18n="pinHere">📍 Pin yahan</button><button class="sm primary" onclick="saveAddr()" data-i18n="saveAddr">💾 Guardar dirección</button><button class="sm hide" id="cancelBtn" onclick="resetForm()" data-i18n="cancelEdit">Cancelar</button></div>
+  </div>
+  <div class="sub" id="acount"></div>
+  <div id="alist" class="list"></div>
+</div>
+
+<div id="paneSt" class="hide">
+  <div class="sub" data-i18n="streetsSub">Lista de calles para el formulario de pedidos.</div>
+  <input id="q2" type="search" data-i18n-ph="searchStreet" placeholder="Buscar calle…" oninput="renderSt()">
+  <div class="row2" style="margin:10px 0"><input id="newSt" data-i18n-ph="newStreet" placeholder="Nueva calle / auzoa"><button class="primary" onclick="addSt()" data-i18n="add">+ Añadir</button></div>
+  <div class="sub" id="countSt"></div>
+  <div class="list" id="slist"></div>
+  <div class="note" style="margin-top:16px"><a href="#" onclick="resetSt();return false" data-i18n="restore">Restaurar lista original de Orio (OpenStreetMap)</a> · <a href="#" onclick="DD.exportAll();return false" data-i18n="backup">Copia de seguridad</a></div>
+</div>
 <div id="toast"></div>
 <script src="dd.js"></script>
 <script>
 const $ = id => document.getElementById(id);
-DD.bootI18n('title_streets');
-function render() {
-  const q = norm($('q').value.trim()); const st = DD.streets().slice().sort((a, b) => a.localeCompare(b, 'es'));
-  const m = st.filter(s => !q || norm(s).includes(q));
-  $('count').textContent = t('countStreets', { a: m.length, b: st.length });
-  $('list').innerHTML = m.map(s => `<div class="st"><b>${s}</b><button class="sm bad" onclick="delSt('${s.replace(/'/g, "\\'")}')">${t('deleteBtn').replace('🗑 ', '')}</button></div>`).join('') || `<div class="note">${t('noResults2')}</div>`;
+const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+DD.bootI18n('addrTitle');
+function setTab(f) { document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.f === f)); $('paneAddr').classList.toggle('hide', f !== 'addr'); $('paneSt').classList.toggle('hide', f !== 'st'); if (f === 'st') renderSt(); }
+
+/* ---------- addresses: [{id,name,phone,street,bld,floor,door,note,lat,lng}] ---------- */
+const keyOf = a => norm([a.street, a.bld, a.floor, a.door].join('|'));
+let A = DD.get('addresses', null);
+if (!Array.isArray(A)) { A = []; importFromOrders(); }
+function importFromOrders(){ const seen = new Set(A.map(keyOf)); let n = 0; DD.orders().forEach(o => { if (o.type !== 'delivery' || !o.c.street) return; const a = { id: DD.uid(), name: o.c.name || '', phone: o.c.phone || '', street: o.c.street, bld: o.c.bld || '', floor: o.c.floor || '', door: o.c.door || '', note: '', lat: 0, lng: 0 }; const k = keyOf(a); if (seen.has(k)) return; seen.add(k); A.push(a); n++; }); if (n) { DD.set('addresses', A); setTimeout(() => DD.toast(t('addrImported', { n })), 300); } }
+const saveA = () => DD.set('addresses', A);
+const addrText = a => [a.street, a.bld].filter(Boolean).join(' ') + ((a.floor || a.door) ? ' — ' + [a.floor, a.door].filter(Boolean).join(' · ') : '');
+/* Google Maps: exact pin if saved, otherwise "street no, Orio" (resolves to the building in Orio) */
+const mapsQuery = a => a.lat ? a.lat + ',' + a.lng : ([a.street, a.bld].filter(Boolean).join(' ') + ', Orio');
+const mapsUrl = a => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(mapsQuery(a));
+const navUrl = a => 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(mapsQuery(a));
+
+function renderAddr(){
+  const q = norm($('q').value.trim());
+  const list = A.filter(a => !q || norm([a.name, a.phone, a.street, a.bld, a.floor, a.door, a.note].join(' ')).includes(q)).sort((a, b) => (a.name || a.street).localeCompare(b.name || b.street, 'es'));
+  $('acount').textContent = t('countAddr', { a: list.length, b: A.length });
+  $('alist').innerHTML = list.map(card).join('') || `<div class="note">${A.length ? t('noResults2') : t('noAddr')}</div>`;
 }
-function addSt() { const v = $('newSt').value.trim(); if (!v) return; const st = DD.streets(); if (st.includes(v)) return DD.toast(t('exists')); st.push(v); DD.saveStreets(st); $('newSt').value = ''; render(); DD.toast(t('streetAdded')); }
-function delSt(s) { DD.saveStreets(DD.streets().filter(x => x !== s)); render(); }
-function resetSt() { if (confirm(t('confirmRestore'))) { DD.saveStreets([...new Set([...DEFAULT_STREETS, ...DD.streets()])]); render(); DD.toast(t('listRestored')); } }
-render();
+function card(a){
+  return `<div class="order addr"><div class="hd"><b>${esc(a.name) || esc(a.street)}</b>${a.phone ? `<a href="tel:${a.phone.replace(/\s/g, '')}">📞 ${esc(a.phone)}</a>` : ''}</div>
+    <div class="big">${esc(addrText(a))}</div>${a.note ? `<div class="note">📝 ${esc(a.note)}</div>` : ''}${a.lat ? `<div class="pinok">📍 ${t('pinSaved')}</div>` : ''}
+    <div class="acts"><a class="btn maps" href="${mapsUrl(a)}" target="_blank" rel="noopener">${t('mapsBtn')}</a><button class="wa" onclick="sendRider('${a.id}')">${t('riderBtn')}</button><button onclick="editAddr('${a.id}')">✏️</button><button class="bad" onclick="delAddr('${a.id}')">🗑</button></div></div>`;
+}
+/* ---------- rider: editable WhatsApp number, message with a Google Maps link ---------- */
+function riderPhone(){ return DD.get('rider', ''); }
+$('riderNo').value = riderPhone();
+$('riderNo').addEventListener('change', e => { DD.set('rider', e.target.value.trim()); DD.toast(t('saved')); });
+function sendRider(id){
+  const a = A.find(x => x.id === id); const ph = String(riderPhone()).replace(/\D/g, '');
+  if (ph.length < 8) { alert(t('riderNeeded')); $('riderNo').focus(); return; }
+  const txt = '📍 *Delivery — Dough and Doner*\n' + ((a.name || a.phone) ? '👤 ' + [a.name, a.phone].filter(Boolean).join(' · ') + '\n' : '') + addrText(a) + '\n' + (a.note ? '📝 ' + a.note + '\n' : '') + '🗺 ' + navUrl(a);
+  open(`https://wa.me/${ph}?text=${encodeURIComponent(txt)}`, '_blank');
+}
+/* ---------- add / edit form ---------- */
+let EDIT_ID = null, PIN = null;
+const FIELDS = ['fname', 'fphone', 'fstreet', 'fbld', 'ffloor', 'fdoor', 'fnote'];
+function resetForm(){ EDIT_ID = null; PIN = null; FIELDS.forEach(i => $(i).value = ''); showPin(); $('cancelBtn').classList.add('hide'); $('formTitle').textContent = t('newAddr'); }
+function editAddr(id){ const a = A.find(x => x.id === id); EDIT_ID = id; $('fname').value = a.name; $('fphone').value = a.phone; $('fstreet').value = a.street; $('fbld').value = a.bld; $('ffloor').value = a.floor; $('fdoor').value = a.door; $('fnote').value = a.note; PIN = a.lat ? [a.lat, a.lng] : null; showPin(); $('cancelBtn').classList.remove('hide'); $('formTitle').textContent = t('editAddr'); $('form').scrollIntoView({ behavior: 'smooth' }); $('fname').focus(); }
+function saveAddr(){
+  const street = $('fstreet').value.trim(); if (!street) return DD.toast(t('addrNeeded'));
+  const a = EDIT_ID ? A.find(x => x.id === EDIT_ID) : { id: DD.uid() };
+  Object.assign(a, { name: $('fname').value.trim(), phone: $('fphone').value.trim(), street, bld: $('fbld').value.trim(), floor: $('ffloor').value.trim(), door: $('fdoor').value.trim(), note: $('fnote').value.trim(), lat: PIN ? PIN[0] : 0, lng: PIN ? PIN[1] : 0 });
+  if (!EDIT_ID) A.unshift(a);
+  const st = DD.streets(); if (!st.includes(street)) { st.push(street); DD.saveStreets(st); }
+  saveA(); resetForm(); renderAddr(); DD.toast(t('saved'));
+}
+function delAddr(id){ if (!confirm(t('confirmDelAddr'))) return; A = A.filter(x => x.id !== id); saveA(); renderAddr(); }
+/* exact pin for buildings Maps cannot find: press while standing at the door */
+function pinHere(){
+  if (!navigator.geolocation) return DD.toast(t('pinFail'));
+  navigator.geolocation.getCurrentPosition(p => { PIN = [+(+p.coords.latitude).toFixed(6), +(+p.coords.longitude).toFixed(6)]; showPin(); DD.toast(t('saved')); }, () => DD.toast(t('pinFail')), { enableHighAccuracy: true, timeout: 12000 });
+}
+function showPin(){ const m = $('pinmsg'); if (!PIN) { m.classList.add('hide'); return; } m.classList.remove('hide'); m.innerHTML = `📍 ${t('pinSaved')} (${PIN[0]}, ${PIN[1]}) <a href="#" onclick="PIN=null;showPin();return false">${t('removePin')}</a>`; }
+/* street suggestions while typing in the form */
+function streetSugg(){
+  const q = norm($('fstreet').value.trim()); const all = DD.streets();
+  const m = all.filter(s => !q || norm(s).includes(q)).slice(0, 40);
+  const pop = $('fpop'); pop.innerHTML = m.map(s => `<div onclick="pickStreet('${s.replace(/'/g, "\\'")}')">${s}</div>`).join('') || `<div style="color:#8a7a5c">${t('noResults')}</div>`;
+  pop.classList.remove('hide');
+}
+function pickStreet(s){ $('fstreet').value = s; $('fpop').classList.add('hide'); $('fbld').focus(); }
+document.addEventListener('click', e => { if (!$('fpop').contains(e.target) && e.target !== $('fstreet')) $('fpop').classList.add('hide'); });
+
+/* ---------- streets tab (used for suggestions) ---------- */
+function renderSt(){
+  const q = norm($('q2').value.trim()); const st = DD.streets().slice().sort((a, b) => a.localeCompare(b, 'es'));
+  const m = st.filter(s => !q || norm(s).includes(q));
+  $('countSt').textContent = t('countStreets', { a: m.length, b: st.length });
+  $('slist').innerHTML = m.map(s => `<div class="st"><b>${s}</b><button class="sm bad" onclick="delSt('${s.replace(/'/g, "\\'")}')">${t('deleteBtn').replace('🗑 ', '')}</button></div>`).join('') || `<div class="note">${t('noResults2')}</div>`;
+}
+function addSt(){ const v = $('newSt').value.trim(); if (!v) return; const st = DD.streets(); if (st.includes(v)) return DD.toast(t('exists')); st.push(v); DD.saveStreets(st); $('newSt').value = ''; renderSt(); DD.toast(t('streetAdded')); }
+function delSt(s){ DD.saveStreets(DD.streets().filter(x => x !== s)); renderSt(); }
+function resetSt(){ if (confirm(t('confirmRestore'))) { DD.saveStreets([...new Set([...DEFAULT_STREETS, ...DD.streets()])]); renderSt(); DD.toast(t('listRestored')); } }
+renderAddr();
 </script>
 </body></html>

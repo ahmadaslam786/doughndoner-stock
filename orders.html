@@ -68,6 +68,8 @@ function importAll(inp) {
       const ids = new Set(DD.orders().map(o => o.id)); const newO = (d.orders || []).filter(o => !ids.has(o.id)); DD.saveOrders([...newO, ...DD.orders()]);
       const sids = new Set(DD.sales().map(s => s.id)); const newS = (d.sales || []).filter(s => !sids.has(s.id)); DD.saveSales([...DD.sales(), ...newS]);
       if (Array.isArray(d.streets)) DD.saveStreets([...new Set([...DD.streets(), ...d.streets])]);
+      if (Array.isArray(d.addresses)) { const cur = addrList(), ids = new Set(cur.map(a => a.id)); DD.set('addresses', [...d.addresses.filter(a => a && !ids.has(a.id)), ...cur]); }
+      if (d.rider && !DD.get('rider', '')) DD.set('rider', d.rider);
       DD.toast(t('imported', { o: newO.length, s: newS.length })); render(); } catch (e) { DD.toast(t('invalidFile')); } };
   r.readAsText(f); inp.value = '';
 }
