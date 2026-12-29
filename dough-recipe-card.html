@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,18 +9,21 @@
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body { font-family: 'Helvetica Neue', Arial, sans-serif; background: #f4efe6; color: #2b2118; padding: 24px; font-size: 15px; }
   .page { max-width: 800px; margin: 0 auto; background: #fffdf8; border: 2px solid #2b2118; border-radius: 14px; overflow: hidden; }
-  .head { background: #2b2118; color: #f7e7c6; padding: 22px 30px; display: flex; justify-content: space-between; align-items: center; }
+  .head { background: #2b2118; color: #f7e7c6; padding: 22px 30px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
   .head h1 { font-size: 26px; letter-spacing: 1px; }
   .head .sub { font-size: 13px; color: #c9a227; margin-top: 4px; letter-spacing: 2px; }
+  .head .right { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+  .head .home { font-size: 14px; font-weight: 700; color: #f7e7c6; text-decoration: none; white-space: nowrap; }
+  .head .langbar { border-color: #c9a227; }
   .badge { background: #c9a227; color: #2b2118; font-weight: 800; padding: 10px 16px; border-radius: 10px; font-size: 14px; text-align: center; line-height: 1.3; }
   .cols { display: grid; grid-template-columns: 1fr 1.25fr; gap: 0; }
-  .ing { padding: 22px 26px; border-right: 2px dashed #d8cbb2; }
+  .ing { padding: 22px 26px; border-inline-end: 2px dashed #d8cbb2; }
   .method { padding: 22px 26px; }
   h2 { font-size: 15px; letter-spacing: 2.5px; color: #c9a227; text-transform: uppercase; margin-bottom: 12px; border-bottom: 2px solid #c9a227; display: inline-block; padding-bottom: 4px; }
   table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
   td { padding: 7px 4px; border-bottom: 1px solid #eee4d0; }
-  td:nth-child(2) { text-align: right; font-weight: 800; }
-  td:nth-child(3) { text-align: right; color: #8a7a5c; font-size: 13px; width: 52px; }
+  td:nth-child(2) { text-align: end; font-weight: 800; }
+  td:nth-child(3) { text-align: end; color: #8a7a5c; font-size: 13px; width: 52px; }
   .note { font-size: 12.5px; color: #8a7a5c; margin-top: 10px; line-height: 1.5; }
   .step { display: flex; gap: 12px; margin-bottom: 11px; align-items: flex-start; }
   .num { background: #2b2118; color: #f7e7c6; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; flex-shrink: 0; margin-top: 1px; }
@@ -28,16 +31,16 @@
   .temp { background: #fff3d6; border: 1px solid #c9a227; border-radius: 6px; padding: 1px 8px; font-weight: 800; font-size: 13px; white-space: nowrap; }
   .urdu { color: #8a7a5c; font-size: 13px; }
   .strip { display: grid; grid-template-columns: repeat(4, 1fr); background: #2b2118; color: #f7e7c6; text-align: center; }
-  .strip div { padding: 14px 8px; border-right: 1px solid #4a3f2e; }
-  .strip div:last-child { border-right: none; }
+  .strip div { padding: 14px 8px; border-inline-end: 1px solid #4a3f2e; }
+  .strip div:last-child { border-inline-end: none; }
   .strip .big { font-size: 19px; font-weight: 800; color: #c9a227; }
   .strip .lbl { font-size: 10.5px; letter-spacing: 1.5px; margin-top: 3px; }
-  .warn { margin: 20px 26px; background: #fdf0e3; border-left: 5px solid #d97706; border-radius: 8px; padding: 14px 18px; font-size: 13.5px; line-height: 1.6; }
+  .warn { margin: 20px 26px; background: #fdf0e3; border-inline-start: 5px solid #d97706; border-radius: 8px; padding: 14px 18px; font-size: 13.5px; line-height: 1.6; }
   .warn b { color: #b45309; }
   .scheme { width: 100%; border-collapse: collapse; margin: 8px 0 10px; font-size: 13.5px; }
-  .scheme th { background: #f7e7c6; padding: 6px 8px; text-align: left; font-size: 11.5px; letter-spacing: 1px; }
+  .scheme th { background: #f7e7c6; padding: 6px 8px; text-align: start; font-size: 11.5px; letter-spacing: 1px; }
   .scheme td { padding: 7px 8px; border-bottom: 1px solid #eee4d0; }
-  .scheme td:nth-child(2) { text-align: left; font-weight: 600; }
+  .scheme td:nth-child(2) { text-align: start; font-weight: 600; }
   .foot { text-align: center; font-size: 11.5px; color: #8a7a5c; padding: 14px; border-top: 1px dashed #d8cbb2; letter-spacing: 1px; }
   ul { margin: 4px 0 10px 18px; font-size: 13.5px; line-height: 1.6; }
   /* calculator */
@@ -50,33 +53,34 @@
   .calc .out div { background: #2b2118; color: #f7e7c6; border-radius: 10px; padding: 8px 10px; text-align: center; }
   .calc .out b { display: block; font-size: 18px; color: #c9a227; }
   .calc .out small { font-size: 10.5px; letter-spacing: 1px; }
-  .calc table ing td { padding: 5px 4px; }
   .calc .ing-name { border: 0; background: transparent; font: inherit; font-weight: 700; width: 100%; padding: 2px 0; color: #2b2118; border-bottom: 1px dashed #d8cbb2; }
   .calc td.pctcell { width: 86px; white-space: nowrap; }
   .calc tr.total td { border-top: 2px solid #2b2118; font-weight: 800; }
   .tl { margin: 4px 0 0; }
-  .tl th { font-size: 11px; letter-spacing: 1px; text-align: left; padding: 6px 6px; background: #f7e7c6; }
+  .tl th { font-size: 11px; letter-spacing: 1px; text-align: start; padding: 6px 6px; background: #f7e7c6; }
   .tl td { padding: 7px 6px; font-size: 14px; vertical-align: top; }
   .tl td.t { white-space: nowrap; font-weight: 800; color: #b45309; width: 92px; }
   .tl td.d { white-space: nowrap; color: #8a7a5c; font-size: 12.5px; width: 58px; }
-  .remind { margin: 12px 26px; background: #fdf2f2; border-left: 5px solid #b91c1c; border-radius: 8px; padding: 12px 18px; font-size: 14px; line-height: 1.55; }
+  .remind { margin: 12px 26px; background: #fdf2f2; border-inline-start: 5px solid #b91c1c; border-radius: 8px; padding: 12px 18px; font-size: 14px; line-height: 1.55; }
   .remind b { color: #b91c1c; }
-  .ok { color: #15803d; font-weight: 800; } .warnTxt { color: #b45309; font-weight: 800; } .bad { color: #b91c1c; font-weight: 800; }
+  .ok { color: #15803d; font-weight: 800; } .bad { color: #b91c1c; font-weight: 800; }
   /* password gate */
   #gate { position: fixed; inset: 0; background: #2b2118; color: #f7e7c6; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 100; padding: 20px; text-align: center; }
   #gate.hide { display: none; }
   #gate h1 { font-size: 26px; margin-bottom: 6px; } #gate p { color: #c9a227; letter-spacing: 2px; font-size: 12px; margin-bottom: 20px; }
   #gate input { font: inherit; font-size: 28px; letter-spacing: 12px; text-align: center; width: 220px; padding: 10px; border-radius: 10px; border: 2px solid #c9a227; background: #1b1510; color: #f7e7c6; }
   #gate button { margin-top: 12px; font: inherit; font-weight: 800; padding: 10px 22px; border-radius: 10px; border: 0; background: #c9a227; color: #2b2118; cursor: pointer; }
+  #gate .langbar { margin-top: 18px; border-color: #c9a227; color: #f7e7c6; }
   #gate .err { color: #f87171; height: 20px; margin-top: 10px; font-weight: 700; }
   #gate.shake { animation: sh .3s; } @keyframes sh { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
-  @media print { body { background: #fff; padding: 0; } .page { border-radius: 0; border: none; } #gate { display: none !important; } }
+  @media print { body { background: #fff; padding: 0; } .page { border-radius: 0; border: none; } #gate { display: none !important; } .langbar, .head .home { display: none !important; } }
   @media (max-width: 720px) {
     body { padding: 10px; }
     .head { flex-direction: column; align-items: flex-start; gap: 10px; padding: 16px 18px; }
+    .head .right { align-items: flex-start; }
     .head h1 { font-size: 22px; }
     .cols { grid-template-columns: 1fr; }
-    .ing { border-right: none; border-bottom: 2px dashed #d8cbb2; }
+    .ing { border-inline-end: none; border-bottom: 2px dashed #d8cbb2; }
     .strip { grid-template-columns: repeat(2, 1fr); }
     .warn { margin: 14px 14px; } .remind { margin: 12px 14px; } .calc { padding: 14px 14px; }
     .step p, table, ul { font-size: 14px; }
@@ -88,10 +92,11 @@
 <!-- PASSWORD GATE -->
 <div id="gate">
   <h1>🍕 Dough Recipe — Master</h1>
-  <p>SOLO PERSONAL · CONTRASEÑA</p>
+  <p data-i18n="gateSub">SOLO PERSONAL · CONTRASEÑA</p>
   <input id="pw" type="password" inputmode="numeric" pattern="[0-9]*" placeholder="••••" autocomplete="off" onkeydown="if(event.key==='Enter')check()">
-  <button onclick="check()">Entrar</button>
+  <button onclick="check()" data-i18n="enter">Entrar</button>
   <div class="err" id="pwErr"></div>
+  <span data-lang></span>
 </div>
 
 <div class="page">
@@ -100,82 +105,87 @@
       <h1>🍕 DOUGH AND DONER</h1>
       <div class="sub">PIZZA DOUGH · MASTER RECIPE + CALCULATOR · ORIO</div>
     </div>
-    <div class="badge" id="badge">—</div>
+    <div class="right">
+      <div class="badge" id="badge">—</div>
+      <div style="display:flex;align-items:center;gap:10px"><span data-lang></span><a class="home" href="index.html" data-i18n="home">← Inicio</a></div>
+    </div>
   </div>
 
   <!-- CALCULATOR -->
   <div class="calc">
-    <h2>Calculator — bolas → ingredients</h2>
+    <h2 data-i18n="calcTitle">Calculator — bolas → ingredients</h2>
     <div class="row">
-      <div><label>Bolas de 300 g</label><input id="b300" type="number" min="0" value="15" oninput="calc('balls')"></div>
-      <div><label>Bolas de 500 g</label><input id="b500" type="number" min="0" value="0" oninput="calc('balls')"></div>
-      <div><label>O por harina (kg)</label><input id="flourKg" type="number" min="0" step="0.1" oninput="calc('flour')"></div>
-      <div><label>Temporada (levadura)</label><select id="season" onchange="calc('balls')"><option value="w">Invierno</option><option value="s">Verano</option></select></div>
+      <div><label data-i18n="balls300">Bolas de 300 g</label><input id="b300" type="number" min="0" value="15" oninput="calc('balls')"></div>
+      <div><label data-i18n="balls500">Bolas de 500 g</label><input id="b500" type="number" min="0" value="0" oninput="calc('balls')"></div>
+      <div><label data-i18n="byFlour">O por harina (kg)</label><input id="flourKg" type="number" min="0" step="0.1" oninput="calc('flour')"></div>
+      <div><label data-i18n="season">Temporada (levadura)</label><select id="season" onchange="calc('balls')"><option value="w" data-i18n="winter">Invierno</option><option value="s" data-i18n="summer">Verano</option></select></div>
     </div>
     <table id="ingT"></table>
-    <p class="note">Edita el % (harina = 100%). Gramos se ajustan solos. Merma 2% incluida.</p>
+    <p class="note" data-i18n="calcNote">Edita el % (harina = 100%). Gramos se ajustan solos. Merma 2% incluida.</p>
     <div class="out" id="out"></div>
   </div>
 
   <div class="cols">
     <div class="ing">
-      <h2>Water & temps</h2>
-      <p class="note"><b>Water temp (invierno):</b> ~28°C tibia — fórmula: (3 × 24) − harina − sala − fricción. Meta: masa <b>23–25°C</b>. Agua de levadura siempre <b>20–25°C</b> — agua caliente mata la levadura.</p>
-      <p class="note"><b>Por qué 60%:</b> estándar NY-style — miga densa-crujiente, aguanta toppings, <b>gumline mínimo</b>, fácil en hora punta. Con práctica: probar 61–62%.</p>
-      <p class="note"><b>Sal:</b> disolver en <span id="saltWater">—</span> de agua (≈1,2 g agua por 1 g sal) — restar del agua total.</p>
-      <h2 style="margin-top:16px">Tiempos (editables)</h2>
-      <div class="row" style="grid-template-columns:1fr 1fr 1fr">
-        <div><label>Amasado Sp2</label><input id="dSp2" type="number" min="4" value="10" oninput="calc('balls')"></div>
-        <div><label>Reposo min</label><input id="dRest" type="number" min="10" value="50" oninput="calc('balls')"></div>
-        <div><label>Bolas min</label><input id="dBalls" type="number" min="5" value="35" oninput="calc('balls')"></div>
-        <div><label>Nevera h</label><input id="dFridge" type="number" min="12" value="48" oninput="calc('balls')"></div>
-        <div><label>Temper h</label><input id="dTemper" type="number" min="0.5" step="0.5" value="1.5" oninput="calc('balls')"></div>
-        <div><label>Inicio mezcla</label><input id="startTime" type="time" oninput="calc('balls')"></div>
+      <h2 data-i18n="waterTemps">Water & temps</h2>
+      <p class="note" data-i18n="noteWater"><b>Water temp (invierno):</b> ~28°C tibia — fórmula: (3 × 24) − harina − sala − fricción. Meta: masa <b>23–25°C</b>. Agua de levadura siempre <b>20–25°C</b> — agua caliente mata la levadura.</p>
+      <p class="note" data-i18n="noteWhy"><b>Por qué 60%:</b> estándar NY-style — miga densa-crujiente, aguanta toppings, <b>gumline mínimo</b>, fácil en hora punta. Con práctica: probar 61–62%.</p>
+      <p class="note" data-i18n="noteSalt"><b>Sal:</b> disolver en <span id="saltWater">—</span> de agua (≈1,2 g agua por 1 g sal) — restar del agua total.</p>
+      <h2 style="margin-top:16px" data-i18n="timesEditable">Tiempos (editables)</h2>
+      <div class="row" style="grid-template-columns:1fr 1fr 1fr;display:grid;gap:10px">
+        <div><label data-i18n="tSp2">Amasado Sp2</label><input id="dSp2" type="number" min="4" value="10" oninput="calc('balls')"></div>
+        <div><label data-i18n="tRest">Reposo min</label><input id="dRest" type="number" min="10" value="50" oninput="calc('balls')"></div>
+        <div><label data-i18n="tBalls">Bolas min</label><input id="dBalls" type="number" min="5" value="35" oninput="calc('balls')"></div>
+        <div><label data-i18n="tFridge">Nevera h</label><input id="dFridge" type="number" min="12" value="48" oninput="calc('balls')"></div>
+        <div><label data-i18n="tTemper">Temper h</label><input id="dTemper" type="number" min="0.5" step="0.5" value="1.5" oninput="calc('balls')"></div>
+        <div><label data-i18n="tStart">Inicio mezcla</label><input id="startTime" type="time" oninput="calc('balls')"></div>
       </div>
     </div>
     <div class="method">
-      <h2>Horario — mezcla → nevera → horno</h2>
+      <h2 data-i18n="schedule">Horario — mezcla → nevera → horno</h2>
       <table class="tl" id="tl"></table>
-      <p class="note" style="margin-top:6px">Meta masa <b>23–25°C</b> · reposo sala <b>20–22°C</b> · nevera <b>4°C</b> · temper sala <b>20–22°C</b>.</p>
+      <p class="note" style="margin-top:6px" data-i18n="schedNote">Meta masa <b>23–25°C</b> · reposo sala <b>20–22°C</b> · nevera <b>4°C</b> · temper sala <b>20–22°C</b>.</p>
     </div>
   </div>
 
-  <div class="remind"><b>📝 RECUERDA — antes de la nevera:</b> cada caja de bolas → <b>cinta adhesiva</b> con <b>nº de caja 1, 2, 3…</b> + <b>fecha y hora</b> (ej. B1 · mar 13:00). Sin etiqueta = no sabemos la edad. Primero las cajas con número más bajo / fecha más antigua.</div>
+  <div class="remind" data-i18n="remind"><b>📝 RECUERDA — antes de la nevera:</b> cada caja de bolas → <b>cinta adhesiva</b> con <b>nº de caja 1, 2, 3…</b> + <b>fecha y hora</b> (ej. B1 · mar 13:00). Sin etiqueta = no sabemos la edad. Primero las cajas con número más bajo / fecha más antigua.</div>
 
   <div class="strip">
-    <div><div class="big">23–25°C</div><div class="lbl">DOUGH TEMP</div></div>
-    <div><div class="big">4°C</div><div class="lbl">FRIDGE</div></div>
-    <div><div class="big" id="sFridge">48 h</div><div class="lbl">COLD FERMENT</div></div>
-    <div><div class="big">24–96 h</div><div class="lbl">USE WINDOW</div></div>
+    <div><div class="big">23–25°C</div><div class="lbl" data-i18n="stripDoughTemp">DOUGH TEMP</div></div>
+    <div><div class="big">4°C</div><div class="lbl" data-i18n="stripFridge">FRIDGE</div></div>
+    <div><div class="big" id="sFridge">48 h</div><div class="lbl" data-i18n="stripCold">COLD FERMENT</div></div>
+    <div><div class="big">24–96 h</div><div class="lbl" data-i18n="stripWindow">USE WINDOW</div></div>
   </div>
 
   <div class="warn">
-    <b>📅 PLAN SEMANAL — dos batchs (Viernes + Sábado en calidad pico, Miércoles cerrado):</b>
-    <div class="row" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0">
-      <div><label style="display:block;font-size:11px;letter-spacing:1px;color:#8a7a5c;font-weight:800">Batch 1 — mezcla</label><input id="b1" type="datetime-local" onchange="plan()" style="font:inherit;padding:6px;border:2px solid #2b2118;border-radius:8px;width:100%"></div>
-      <div><label style="display:block;font-size:11px;letter-spacing:1px;color:#8a7a5c;font-weight:800">Batch 2 — mezcla</label><input id="b2" type="datetime-local" onchange="plan()" style="font:inherit;padding:6px;border:2px solid #2b2118;border-radius:8px;width:100%"></div>
-      <div><label style="display:block;font-size:11px;letter-spacing:1px;color:#8a7a5c;font-weight:800">Servicio Viernes</label><input id="svF" type="datetime-local" onchange="plan()" style="font:inherit;padding:6px;border:2px solid #2b2118;border-radius:8px;width:100%"></div>
-      <div><label style="display:block;font-size:11px;letter-spacing:1px;color:#8a7a5c;font-weight:800">Servicio Sábado</label><input id="svS" type="datetime-local" onchange="plan()" style="font:inherit;padding:6px;border:2px solid #2b2118;border-radius:8px;width:100%"></div>
+    <span data-i18n="planWeekly"><b>📅 PLAN SEMANAL — dos batchs (Viernes + Sábado en calidad pico, Miércoles cerrado):</b></span>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0">
+      <div><label style="display:block;font-size:11px;color:#8a7a5c;font-weight:800" data-i18n="batch1">Batch 1 — mezcla</label><input id="b1" type="datetime-local" onchange="plan()" style="font:inherit;padding:6px;border:2px solid #2b2118;border-radius:8px;width:100%"></div>
+      <div><label style="display:block;font-size:11px;color:#8a7a5c;font-weight:800" data-i18n="batch2">Batch 2 — mezcla</label><input id="b2" type="datetime-local" onchange="plan()" style="font:inherit;padding:6px;border:2px solid #2b2118;border-radius:8px;width:100%"></div>
+      <div><label style="display:block;font-size:11px;color:#8a7a5c;font-weight:800" data-i18n="svcF">Servicio Viernes</label><input id="svF" type="datetime-local" onchange="plan()" style="font:inherit;padding:6px;border:2px solid #2b2118;border-radius:8px;width:100%"></div>
+      <div><label style="display:block;font-size:11px;color:#8a7a5c;font-weight:800" data-i18n="svcS">Servicio Sábado</label><input id="svS" type="datetime-local" onchange="plan()" style="font:inherit;padding:6px;border:2px solid #2b2118;border-radius:8px;width:100%"></div>
     </div>
     <table class="scheme" id="planT"></table>
-    <b>Regla:</b> Sábado usa antes Batch 2; lo que sobre de Batch 1 el sábado noche se descarta. Etiquetas: <b>B1</b> / <b>B2</b> + fecha. Masa sobrefermentada se rompe y da gumline.<br>
-    <b>🚫 SIN GUMLINE:</b>
+    <span data-i18n="rule"><b>Regla:</b> Sábado usa antes Batch 2; lo que sobre de Batch 1 el sábado noche se descarta. Etiquetas: <b>B1</b> / <b>B2</b> + fecha. Masa sobrefermentada se rompe y da gumline.</span><br>
+    <span data-i18n="noGumline"><b>🚫 SIN GUMLINE:</b></span>
     <ul>
-      <li>Bolas fuera de la nevera <b>1,5–2 h antes</b> (temper)</li>
-      <li><b>Screen-to-deck:</b> 2–3 min en screen, luego 3–4 min directo al deck — base crujiente</li>
-      <li>Salsa <b>a temperatura ambiente</b>, moderada</li>
-      <li>Horneado <b>dorado profundo</b> — no rubio</li>
-      <li>Día 4+ nunca usar</li>
+      <li data-i18n="g1">Bolas fuera de la nevera <b>1,5–2 h antes</b> (temper)</li>
+      <li data-i18n="g2"><b>Screen-to-deck:</b> 2–3 min en screen, luego 3–4 min directo al deck — base crujiente</li>
+      <li data-i18n="g3">Salsa <b>a temperatura ambiente</b>, moderada</li>
+      <li data-i18n="g4">Horneado <b>dorado profundo</b> — no rubio</li>
+      <li data-i18n="g5">Día 4+ nunca usar</li>
     </ul>
-    <b>✅ Masa lista (48 h):</b> presiona la bola — huella ligera + retorno lento = perfecta. Dura como piedra = poca levadura. Muy blandita / olor a alcohol = sobrefermentada.
+    <span data-i18n="doughReady"><b>✅ Masa lista (48 h):</b> presiona la bola — huella ligera + retorno lento = perfecta. Dura como piedra = poca levadura. Muy blandita / olor a alcohol = sobrefermentada.</span>
   </div>
 
   <div class="foot">DOUGH AND DONER · ORIO · MASTER RECIPE v2 · CAPUTO SACCOROSSO · 48H COLD FERMENT</div>
 </div>
 
+<script src="dd.js"></script>
 <script>
 /* ---------- password gate ---------- */
-function check(){ const v=document.getElementById('pw').value; if(v==='3542'){ sessionStorage.setItem('dd_recipe_ok','1'); document.getElementById('gate').classList.add('hide'); } else { const g=document.getElementById('gate'); document.getElementById('pwErr').textContent='Contraseña incorrecta'; g.classList.remove('shake'); void g.offsetWidth; g.classList.add('shake'); document.getElementById('pw').value=''; } }
+function check(){ const v=document.getElementById('pw').value; if(v==='3542'){ sessionStorage.setItem('dd_recipe_ok','1'); document.getElementById('gate').classList.add('hide'); } else { const g=document.getElementById('gate'); document.getElementById('pwErr').textContent=t('wrongPw'); g.classList.remove('shake'); void g.offsetWidth; g.classList.add('shake'); document.getElementById('pw').value=''; } }
+DD.bootI18n();
 if(sessionStorage.getItem('dd_recipe_ok')==='1') document.getElementById('gate').classList.add('hide'); else setTimeout(()=>document.getElementById('pw').focus(),200);
 
 /* ---------- recipe data ---------- */
@@ -183,7 +193,8 @@ const DEFAULT_ING=[ {n:'Caputo Saccorosso',p:100,fixed:true},{n:'Agua — water 
 const KEY='dd_recipe_v2'; let ING=(()=>{ try{ const j=JSON.parse(localStorage.getItem(KEY)); if(Array.isArray(j)&&j.length) return j; }catch(e){} return DEFAULT_ING; })();
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
-const fmtDate=d=>`${['dom','lun','mar','mié','jue','vie','sáb'][d.getDay()]} ${pad(d.getDate())}/${pad(d.getMonth()+1)} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const DAYS=()=>t('days').split(' ');
+const fmtDate=d=>`${DAYS()[d.getDay()]} ${pad(d.getDate())}/${pad(d.getMonth()+1)} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const g=n=>n>=1000?(n/1000).toFixed(2)+' kg':Math.round(n)+' g';
 
 function calc(src){
@@ -193,12 +204,12 @@ function calc(src){
   if(src==='flour'){ const kg=parseFloat($('flourKg').value)||0; const flour=kg*1000; const doughTotal=flour*(1+sum)/1.02; const rem=doughTotal-500*b500; b300=rem>=0?Math.floor(rem/300):0; $('b300').value=b300; }
   const doughNeed=(300*b300+500*b500)*1.02; const flour=doughNeed/(1+sum);
   /* ingredients table */
-  $('ingT').innerHTML=ING.map((x,i)=>{ const active=!x.season||x.season===season; const grams=active?flour*x.p/100:flour*x.p/100; return `<tr style="${active?'':'opacity:.45'}"><td><input class="ing-name" value="${x.n.replace(/"/g,'&quot;')}" onchange="ING[${i}].n=this.value;saveIng()"></td><td>${x.fixed?g(flour):g(grams)}</td><td class="pctcell">${x.fixed?'<b>100%</b>':`<input class="pct" id="p${i}" type="number" step="0.1" min="0" value="${x.p}" oninput="calc('ing')" style="width:64px"> %`}</td></tr>`; }).join('')
-    + `<tr class="total"><td>Masa total (con 2% merma)</td><td>${g(doughNeed)}</td><td></td></tr>`;
+  $('ingT').innerHTML=ING.map((x,i)=>{ const active=!x.season||x.season===season; const grams=flour*x.p/100; return `<tr style="${active?'':'opacity:.45'}"><td><input class="ing-name" value="${x.n.replace(/"/g,'&quot;')}" onchange="ING[${i}].n=this.value;saveIng()"></td><td>${x.fixed?g(flour):g(grams)}</td><td class="pctcell">${x.fixed?'<b>100%</b>':`<input class="pct" id="p${i}" type="number" step="0.1" min="0" value="${x.p}" oninput="calc('ing')" style="width:64px"> %`}</td></tr>`; }).join('')
+    + `<tr class="total"><td>${t('totalDough')}</td><td>${g(doughNeed)}</td><td></td></tr>`;
   $('saltWater').textContent=g(flour*ING[2].p/100*1.2);
   const ballsTxt=(b300?`${b300} × 300 g`:'')+(b300&&b500?' + ':'')+(b500?`${b500} × 500 g`:'');
-  $('out').innerHTML=`<div><b>${g(flour)}</b><small>HARINA</small></div><div><b>${g(doughNeed)}</b><small>MASA TOTAL</small></div><div><b>${ballsTxt||'—'}</b><small>BOLAS</small></div><div><b>${Math.ceil((b300+b500)/8)} cajas</b><small>CAJAS (8 bolas)</small></div>`;
-  $('badge').innerHTML=`BATCH ${g(flour)} harina<br>${ballsTxt||'—'}`;
+  $('out').innerHTML=`<div><b>${g(flour)}</b><small>${t('outFlour')}</small></div><div><b>${g(doughNeed)}</b><small>${t('outDough')}</small></div><div><b>${ballsTxt||'—'}</b><small>${t('outBalls')}</small></div><div><b>${Math.ceil((b300+b500)/8)}${t('boxesUnit')}</b><small>${t('outBoxes')}</small></div>`;
+  $('badge').innerHTML=t('batchFlour',{f:g(flour)})+'<br>'+(ballsTxt||'—');
   $('sFridge').textContent=$('dFridge').value+' h';
   persistIng(); timeline(flour); plan();
 }
@@ -207,18 +218,18 @@ function persistIng(){ localStorage.setItem(KEY,JSON.stringify(ING)); }
 function timeline(flour){
   const [H,M]=($('startTime').value||'13:00').split(':').map(Number); const start=new Date(); start.setHours(H,M,0,0);
   const sp2=+$('dSp2').value, rest=+$('dRest').value, balls=+$('dBalls').value, fridge=+$('dFridge').value, temper=+$('dTemper').value;
-  const saltWater=Math.round(flour*ING[2].p/100*1.2); let t=start; const rows=[]; const add=(label,temp,dur,note)=>{ rows.push(`<tr><td class="t">${pad(t.getHours())}:${pad(t.getMinutes())}</td><td>${label}${note?`<div class="urdu">${note}</div>`:''}</td><td class="d">${dur?dur+' min':''}</td><td>${temp?`<span class="temp">${temp}</span>`:''}</td></tr>`); if(dur) t=new Date(t.getTime()+dur*60000); };
-  add('<b>1</b> Agua + azúcar + levadura fresca','Agua 20–25°C',5,'Mezclar bien con la mano — en invierno agua ~28°C');
-  add('<b>2</b> Harina — Speed 1','',3,'Hasta que no quede harina seca (2–3 min)');
-  add('<b>3</b> Sal disuelta en '+saltWater+' g agua — Speed 1','',1,'Sal seca directa nunca — manchas blancas');
-  add('<b>4</b> Speed 2 — windowpane','FDT 23–25°C',sp2,'8–12 min · film transparente sin romper');
-  add('<b>5</b> Aceite de oliva — Speed 1','',2,'');
-  add('<b>6</b> FDT check — temperatura de la masa','23–25°C',0,'El número más importante');
-  add('<b>7</b> Reposo cubierto (bolsa / film)','Sala 20–22°C',rest,'45–60 min');
-  add('<b>8</b> Bolas 300 g / 500 g — apretadas, caja con aceite','',balls,'<b>Cinta: nº caja + fecha/hora</b> → recordatorio abajo');
-  const fridgeIn=new Date(t); add('<b>9</b> A la nevera','4°C',0,fridge+' h fermentación en frío');
+  const saltWater=Math.round(flour*ING[2].p/100*1.2); let t0=start; const rows=[]; const add=(label,temp,dur,note)=>{ rows.push(`<tr><td class="t">${pad(t0.getHours())}:${pad(t0.getMinutes())}</td><td>${label}${note?`<div class="urdu">${note}</div>`:''}</td><td class="d">${dur?dur+' min':''}</td><td>${temp?`<span class="temp">${temp}</span>`:''}</td></tr>`); if(dur) t0=new Date(t0.getTime()+dur*60000); };
+  add(t('s1'),t('s1t'),5,t('s1n'));
+  add(t('s2'),'',3,t('s2n'));
+  add(t('s3',{w:saltWater}),'',1,t('s3n'));
+  add(t('s4'),t('s4t'),sp2,t('s4n'));
+  add(t('s5'),'',2,'');
+  add(t('s6'),t('s4t'),0,t('s6n'));
+  add(t('s7'),t('s7t'),rest,t('s7n'));
+  add(t('s8'),'',balls,t('s8n'));
+  const fridgeIn=new Date(t0); add(t('s9'),'4°C',0,t('s9n',{h:fridge}));
   const usable=new Date(fridgeIn.getTime()+24*3600e3), peak1=new Date(fridgeIn.getTime()+48*3600e3), peak2=new Date(fridgeIn.getTime()+72*3600e3), limit=new Date(fridgeIn.getTime()+96*3600e3);
-  const info=`<tr><td class="t">${pad(fridgeIn.getHours())}:${pad(fridgeIn.getMinutes())}</td><td colspan="3"><b>Nevera:</b> usable desde ${fmtDate(usable)} · <span class="ok">pico ${fmtDate(peak1)} → ${fmtDate(peak2)}</span> · <span class="bad">límite ${fmtDate(limit)}</span><br><span class="urdu">Horno: sacar bolas ${temper} h antes del servicio (temper 20–22°C). P.ej. servicio 20:00 → fuera a las 20:00−${temper} h.</span></td></tr>`;
+  const info=`<tr><td class="t">${pad(fridgeIn.getHours())}:${pad(fridgeIn.getMinutes())}</td><td colspan="3">${t('fridgeInfo',{u:fmtDate(usable),p1:fmtDate(peak1),p2:fmtDate(peak2),l:fmtDate(limit)})}<br><span class="urdu">${t('ovenNote',{h:temper})}</span></td></tr>`;
   $('tl').innerHTML=rows.join('')+info;
 }
 function plan(){
@@ -226,11 +237,12 @@ function plan(){
   const b1=toDT($('b1').value), b2=toDT($('b2').value), f=toDT($('svF').value), s=toDT($('svS').value);
   if(!b1||!b2||!f||!s){ $('planT').innerHTML=''; return; }
   const age=(mix,svc)=>((svc-mix)/36e5).toFixed(0);
-  const badge=h=>h<24?'<span class="bad">joven '+h+'h</span>':h<=96?'<span class="ok">'+h+'h ✓</span>':'<span class="bad">'+h+'h ✗</span>';
-  const peak=(mix,svc)=>{ const h=(svc-mix)/36e5; return h>=48&&h<=72?' · <b>PICO</b>':h>72&&h<=96?' · ok':''; };
-  $('planT').innerHTML=`<tr><th>Batch</th><th>Mezcla</th><th>Cubre</th><th>Edad Viernes ${pad(f.getHours())}:${pad(f.getMinutes())}</th><th>Edad Sábado ${pad(s.getHours())}:${pad(s.getMinutes())}</th></tr>
-  <tr><td><b>Batch 1</b> · ~60% bolas</td><td>${fmtDate(b1)}</td><td>Viernes + sábado mañana</td><td>${badge(+age(b1,f))}${peak(b1,f)}</td><td>${badge(+age(b1,s))}${peak(b1,s)}</td></tr>
-  <tr><td><b>Batch 2</b> · ~40% bolas</td><td>${fmtDate(b2)}</td><td>Sábado + domingo</td><td>${badge(+age(b2,f))}${peak(b2,f)}</td><td>${badge(+age(b2,s))}${peak(b2,s)}</td></tr>`;
+  const badge=h=>h<24?`<span class="bad">${t('young',{h})}</span>`:h<=96?`<span class="ok">${h}h ✓</span>`:`<span class="bad">${h}h ✗</span>`;
+  const peak=(mix,svc)=>{ const h=(svc-mix)/36e5; return h>=48&&h<=72?t('peakTag'):h>72&&h<=96?' · ok':''; };
+  const ft=`${pad(f.getHours())}:${pad(f.getMinutes())}`, st=`${pad(s.getHours())}:${pad(s.getMinutes())}`;
+  $('planT').innerHTML=`<tr><th>${t('thBatch')}</th><th>${t('thMix')}</th><th>${t('thCovers')}</th><th>${t('thAgeF',{t:ft})}</th><th>${t('thAgeS',{t:st})}</th></tr>
+  <tr><td>${t('b1row')}</td><td>${fmtDate(b1)}</td><td>${t('b1cov')}</td><td>${badge(+age(b1,f))}${peak(b1,f)}</td><td>${badge(+age(b1,s))}${peak(b1,s)}</td></tr>
+  <tr><td>${t('b2row')}</td><td>${fmtDate(b2)}</td><td>${t('b2cov')}</td><td>${badge(+age(b2,f))}${peak(b2,f)}</td><td>${badge(+age(b2,s))}${peak(b2,s)}</td></tr>`;
 }
 (function init(){ const now=new Date(); $('startTime').value=pad(now.getHours())+':'+pad(now.getMinutes());
   const next=(wd,h)=>{ const d=new Date(); const diff=(wd-d.getDay()+7)%7||7; d.setDate(d.getDate()+diff); d.setHours(h,0,0,0); return d; };

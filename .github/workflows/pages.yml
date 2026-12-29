@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Collect site files
-        run: mkdir -p public && cp *.html *.js *.css public/ && cp -r img public/
+        run: mkdir -p public && cp *.html *.js *.css public/ && { [ -d img ] && cp -r img public/ || true; }
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -5,31 +5,33 @@
 <meta name="theme-color" content="#2b2118">
 <title>Dough and Doner — Gestión</title>
 <link rel="stylesheet" href="dd.css">
-<style>body{padding-bottom:30px} .brand{text-align:center;margin:8px 0 14px} .brand h1{margin:0;font-size:28px} .brand small{color:#8a7a5c} .foot{text-align:center;font-size:12px;color:#8a7a5c;margin-top:18px}</style>
+<style>body{padding-bottom:30px} .brand{text-align:center;margin:8px 0 14px} .brand h1{margin:0;font-size:28px} .brand small{color:#8a7a5c} .foot{text-align:center;font-size:12px;color:#8a7a5c;margin-top:18px} .langrow{display:flex;justify-content:flex-end;margin-bottom:4px}</style>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍕</text></svg>">
 </head><body>
-<div class="brand"><h1>Dough and Doner</h1><small>Gestión del local · Orio</small></div>
+<div class="langrow"><span data-lang></span></div>
+<div class="brand"><h1>Dough and Doner</h1><small data-i18n="tagline">Gestión del local · Orio</small></div>
 <div class="stats" id="stats"></div>
 <div class="hub">
-  <a class="wide" href="order.html"><span class="e">🧾</span><b>Nuevo pedido</b><small>Menú con fotos → cliente, calle, portal, puerta → guardar</small></a>
-  <a href="orders.html"><span class="e">📋</span><b>Pedidos</b><small id="hOrders">Pendientes, hechos, buscar</small></a>
-  <a href="sales.html"><span class="e">💰</span><b>Ventas del día</b><small id="hSales">Ventas, recibos, métodos</small></a>
-  <a href="streets.html"><span class="e">🛣</span><b>Calles de Orio</b><small id="hStreets">Lista con buscador</small></a>
-  <a href="menu.html"><span class="e">📖</span><b>Menú (clientes)</b><small>Menú público + pedido por WhatsApp</small></a>
-  <a href="stock-inventory.html"><span class="e">📦</span><b>Stock</b><small>Tengo / Pedir</small></a>
-  <a href="supply-checklist.html"><span class="e">🛒</span><b>Checklist kitchen</b><small>128 items</small></a>
-  <a href="dough-recipe-card.html"><span class="e">🍕</span><b>Dough recipe</b><small>Caputo · 48 h</small></a>
-  <a href="credits.html"><span class="e">🖼</span><b>Fotos</b><small>Créditos de imágenes</small></a>
+  <a class="wide" href="order.html"><span class="e">🧾</span><b data-i18n="hub_newOrder">Nuevo pedido</b><small data-i18n="hub_newOrder_s">Menú → cliente, calle, portal, puerta → guardar</small></a>
+  <a href="orders.html"><span class="e">📋</span><b data-i18n="hub_orders">Pedidos</b><small id="hOrders">Pendientes, hechos, buscar</small></a>
+  <a href="sales.html"><span class="e">💰</span><b data-i18n="hub_sales">Ventas del día</b><small id="hSales">Ventas, recibos, métodos</small></a>
+  <a href="streets.html"><span class="e">🛣</span><b data-i18n="hub_streets">Calles de Orio</b><small id="hStreets">Lista con buscador</small></a>
+  <a href="menu.html"><span class="e">📖</span><b data-i18n="hub_menu">Menú (clientes)</b><small data-i18n="hub_menu_s">Menú público + pedido por WhatsApp</small></a>
+  <a href="stock-inventory.html"><span class="e">📦</span><b data-i18n="hub_stock">Stock</b><small data-i18n="hub_stock_s">Tengo / Pedir</small></a>
+  <a href="dough-recipe-card.html"><span class="e">🍕</span><b data-i18n="hub_recipe">Dough recipe</b><small data-i18n="hub_recipe_s">Caputo · 48 h</small></a>
 </div>
-<div class="foot">Los datos (pedidos, ventas, calles) se guardan en este dispositivo. Haz una copia de seguridad desde Pedidos o Ventas.</div>
+<div class="foot" data-i18n="foot">Los datos (pedidos, ventas, calles) se guardan en este dispositivo. Haz una copia de seguridad desde Pedidos o Ventas.</div>
 <script src="dd.js"></script>
 <script>
 const $ = id => document.getElementById(id);
-const o = DD.orders(), s = DD.sales(), t = DD.today();
-const pend = o.filter(x => x.status === 'pending').length; const today = o.filter(x => x.date === t).length;
-const sales = s.filter(x => x.date === t && x.kind === 'sale').reduce((a, x) => a + x.amount, 0); const rec = s.filter(x => x.date === t && x.kind === 'receipt').reduce((a, x) => a + x.amount, 0);
-$('stats').innerHTML = `<div><b>${pend}</b><small>pendientes</small></div><div><b>${today}</b><small>pedidos hoy</small></div><div><b>${sales.toFixed(2).replace('.', ',')} €</b><small>ventas hoy</small></div>`;
-$('hOrders').textContent = `${pend} pendientes · ${o.length} en total`; $('hSales').textContent = `${s.filter(x => x.date === t).length} entradas hoy · recibos ${rec.toFixed(2).replace('.', ',')} €`; $('hStreets').textContent = `${DD.streets().length} calles`;
+DD.bootI18n('title_index');
+const o = DD.orders(), s = DD.sales(), today = DD.today();
+const pend = o.filter(x => x.status === 'pending').length; const todays = o.filter(x => x.date === today).length;
+const sales = s.filter(x => x.date === today && x.kind === 'sale').reduce((a, x) => a + x.amount, 0); const rec = s.filter(x => x.date === today && x.kind === 'receipt').reduce((a, x) => a + x.amount, 0);
+$('stats').innerHTML = `<div><b>${pend}</b><small>${t('statPending')}</small></div><div><b>${todays}</b><small>${t('statOrdersToday')}</small></div><div><b>${sales.toFixed(2).replace('.', ',')} €</b><small>${t('statSalesToday')}</small></div>`;
+$('hOrders').textContent = t('hub_orders_s', { p: pend, n: o.length });
+$('hSales').textContent = t('hub_sales_s', { n: s.filter(x => x.date === today).length, r: rec.toFixed(2).replace('.', ',') + ' €' });
+$('hStreets').textContent = t('nStreets', { n: DD.streets().length });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>
 </body></html>

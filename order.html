@@ -5,52 +5,50 @@
 <title>Nuevo pedido — Dough and Doner</title>
 <link rel="stylesheet" href="dd.css">
 </head><body>
-<header class="top"><h1>🧾 Nuevo pedido</h1><a class="home" href="index.html">← Inicio</a></header>
-<div class="sub">Toca «+» para añadir. Pizzas: M = mediana, G = grande.</div>
-<input id="q" type="search" placeholder="Buscar en el menú: margarita, dürüm, alitas…" oninput="renderMenu()">
+<header class="top"><h1 data-i18n="newOrder">🧾 Nuevo pedido</h1><div class="hr"><span data-lang></span><a class="home" href="index.html" data-i18n="home">← Inicio</a></div></header>
+<div class="sub" data-i18n="orderHint">Toca «+» para añadir. Pizzas: M = mediana, G = grande.</div>
+<input id="q" type="search" data-i18n-ph="searchMenu" placeholder="Buscar en el menú: margarita, dürüm, alitas…" oninput="renderMenu()">
 
 <div id="menu"></div>
 
 <div class="bar" id="bar">
   <div class="info"><b id="barTotal">0,00 €</b><br><span id="barCount">0 productos</span></div>
-  <button id="barBtn" class="primary" onclick="openCart()">Ver pedido</button>
+  <button id="barBtn" class="primary" onclick="openCart()" data-i18n="viewOrder">Ver pedido</button>
 </div>
 
 <div class="sheet hide" id="sheet" onclick="if(event.target===this)closeCart()">
   <div class="panel">
-    <h3>Pedido</h3>
+    <h3 data-i18n="order">Pedido</h3>
     <div class="lines" id="lines"></div>
     <div class="row2" style="margin-top:8px">
-      <input id="freeN" placeholder="Otro producto (libre)">
-      <input id="freeP" type="number" step="0.5" min="0" placeholder="Precio €" inputmode="decimal">
+      <input id="freeN" data-i18n-ph="freeItem" placeholder="Otro producto (libre)">
+      <input id="freeP" type="number" step="0.5" min="0" data-i18n-ph="price" placeholder="Precio €" inputmode="decimal">
     </div>
-    <button class="sm" style="margin-top:6px" onclick="addFree()">+ Añadir producto libre</button>
+    <button class="sm" style="margin-top:6px" onclick="addFree()" data-i18n="addFree">+ Añadir producto libre</button>
 
-    <h3 style="margin-top:16px">Cliente</h3>
-    <label>Nombre</label><input id="cname" placeholder="Nombre (opcional)">
-    <label>Teléfono</label><input id="cphone" type="tel" placeholder="6xx xxx xxx" inputmode="tel">
+    <h3 style="margin-top:16px" data-i18n="customer">Cliente</h3>
+    <label data-i18n="name">Nombre</label><input id="cname" data-i18n-ph="namePh" placeholder="Nombre (opcional)">
+    <label data-i18n="phone">Teléfono</label><input id="cphone" type="tel" placeholder="6xx xxx xxx" inputmode="tel">
     <div class="row2">
-      <div><label>Tipo</label><select id="ctype" onchange="renderAddr()"><option value="recoger">Recoger en local</option><option value="delivery">Delivery</option></select></div>
-      <div><label>Hora / Para cuándo</label><input id="ctime" placeholder="Ahora / 14:30"></div>
+      <div><label data-i18n="type">Tipo</label><select id="ctype" onchange="renderAddr()"><option value="recoger" data-i18n="pickup">Recoger en local</option><option value="delivery" data-i18n="delivery">Delivery</option></select></div>
+      <div><label data-i18n="when">Hora / Para cuándo</label><input id="ctime" data-i18n-ph="whenPh" placeholder="Ahora / 14:30"></div>
     </div>
     <div id="addrWrap">
-      <label>Calle <span id="stCount"></span></label>
-      <div class="sugg"><input id="cstreet" autocomplete="off" placeholder="Escribe para buscar calle…" oninput="streetSearch()" onfocus="streetSearch()"><div class="pop hide" id="stPop"></div></div>
+      <label><span data-i18n="street">Calle</span> <span id="stCount"></span></label>
+      <div class="sugg"><input id="cstreet" autocomplete="off" data-i18n-ph="streetPh" placeholder="Escribe para buscar calle…" oninput="streetSearch()" onfocus="streetSearch()"><div class="pop hide" id="stPop"></div></div>
       <div class="row3">
-        <div><label>Edificio / Portal nº</label><input id="cbld" inputmode="numeric" placeholder="Nº"></div>
-        <div><label>Piso</label><input id="cfloor" placeholder="2º / Bajo"></div>
-        <div><label>Puerta nº</label><input id="cdoor" placeholder="Izq / A / 4"></div>
+        <div><label data-i18n="building">Edificio / Portal nº</label><input id="cbld" inputmode="numeric" placeholder="Nº"></div>
+        <div><label data-i18n="floor">Piso</label><input id="cfloor" placeholder="2º / Bajo"></div>
+        <div><label data-i18n="door">Puerta nº</label><input id="cdoor" placeholder="Izq / A / 4"></div>
       </div>
-      <label style="display:flex;align-items:center;gap:8px;text-transform:none;font-size:14px"><input type="checkbox" id="saveStreet" style="width:auto"> Guardar esta calle en la lista</label>
+      <label style="display:flex;align-items:center;gap:8px;text-transform:none;font-size:14px"><input type="checkbox" id="saveStreet" style="width:auto"> <span data-i18n="saveStreet">Guardar esta calle en la lista</span></label>
     </div>
-    <div style="display:flex;gap:6px;align-items:center;margin-top:14px"><h3 style="margin:0;flex:1">📝 Notas del cliente</h3><span class="badge" style="background:var(--accent);color:#fff;font-size:11px;padding:3px 8px;border-radius:999px">SIN …</span></div>
-    <div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0">
-      <button class="sm" onclick="chip('Sin cebolla')">Sin cebolla</button><button class="sm" onclick="chip('Sin salsa picante')">Sin salsa picante</button><button class="sm" onclick="chip('Sin lechuga/tomate')">Sin lechuga/tomate</button><button class="sm" onclick="chip('Poco hecho')">Poco hecho</button><button class="sm" onclick="chip('Picante aparte')">Picante aparte</button><button class="sm" onclick="chip('Llamar al llegar')">Llamar al llegar</button><button class="sm" onclick="chip('Cubiertos no')">Cubiertos no</button>
-    </div>
-    <textarea id="cnotes" placeholder="Ej: sin cebolla en el dürüm, pizza bien hecha…"></textarea>
-    <div class="total" style="margin-top:12px">Total pedido: <b id="cartTotal">0,00 €</b></div>
-    <button class="accent" style="width:100%;margin-top:10px;padding:14px" onclick="saveOrder()">✔ Guardar pedido</button>
-    <div class="note">Se guarda en este teléfono/tablet. Pedidos → <a href="orders.html">ver lista</a> · <a href="#" onclick="DD.exportAll();return false">copia de seguridad</a></div>
+    <div style="display:flex;gap:6px;align-items:center;margin-top:14px"><h3 style="margin:0;flex:1" data-i18n="custNotes">📝 Notas del cliente</h3><span class="badge" style="background:var(--accent);color:#fff;font-size:11px;padding:3px 8px;border-radius:999px">SIN …</span></div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0" id="chips"></div>
+    <textarea id="cnotes" data-i18n-ph="notesPh" placeholder="Ej: sin cebolla en el dürüm, pizza bien hecha…"></textarea>
+    <div class="total" style="margin-top:12px"><span data-i18n="orderTotal">Total pedido:</span> <b id="cartTotal">0,00 €</b></div>
+    <button class="accent" style="width:100%;margin-top:10px;padding:14px" onclick="saveOrder()" data-i18n="saveOrder">✔ Guardar pedido</button>
+    <div class="note" data-i18n="savedNote">Se guarda en este teléfono/tablet. Pedidos → <a href="orders.html">ver lista</a> · <a href="#" onclick="DD.exportAll();return false">copia de seguridad</a></div>
   </div>
 </div>
 <div id="toast"></div>
@@ -59,36 +57,40 @@
 <script>
 let cart = DD.get('cart', []);
 const $ = id => document.getElementById(id);
+const CHIPS = ['chip_noOnion', 'chip_noHot', 'chip_noSalad', 'chip_light', 'chip_hotApart', 'chip_call', 'chip_noCutlery'];
+DD.bootI18n('title_order');
+$('chips').innerHTML = CHIPS.map(k => `<button class="sm" onclick="chip('${k}')">${t(k)}</button>`).join('');
 
 function renderMenu() {
   const q = norm($('q').value.trim());
-  $('menu').innerHTML = MENU.map((s, si) => {
-    const items = s.items.filter(i => !q || norm(i.n + ' ' + s.sec + ' ' + i.d).includes(q));
+  $('menu').innerHTML = MENU.map(s => {
+    const items = s.items.filter(i => !q || norm(allLang(i.n) + ' ' + allLang(i.d) + ' ' + allLang(s.sec)).includes(q));
     if (!items.length) return '';
-    return `<h2 class="sec">${s.sec}${s.note ? `<small>${s.note}</small>` : ''}</h2><div class="grid">` + items.map(i => {
+    return `<h2 class="sec">${L(s.sec)}${s.note ? `<small>${L(s.note)}</small>` : ''}</h2><div class="grid">` + items.map(i => {
       const btns = typeof i.p === 'number'
-        ? `<button onclick="add('${i.id}')">+ Añadir</button>`
+        ? `<button onclick="add('${i.id}')">${t('add')}</button>`
         : `<button onclick="add('${i.id}','M')">+ M</button><button onclick="add('${i.id}','G')">+ G</button>`;
-      return `<div class="card item"><img loading="lazy" src="img/${i.img}.jpg" alt="${i.n}" onerror="this.style.visibility='hidden'"><div class="body"><div class="n">${i.n}</div><div class="d">${i.d || ''}</div><div class="p">${priceText(i)}</div><div class="btns">${btns}</div></div></div>`;
+      return `<div class="card item"><div class="body"><div class="n">${L(i.n)}</div><div class="d">${L(i.d)}</div><div class="p">${priceText(i)}</div><div class="btns">${btns}</div></div></div>`;
     }).join('') + '</div>';
   }).join('');
 }
+function lineName(l) { return l.id !== 'free' && ITEM[l.id] ? L(ITEM[l.id].n) : l.name; }
 function add(id, size) {
   const it = ITEM[id];
   const line = cart.find(l => l.id === id && (l.size || '') === (size || ''));
-  if (line) line.qty++; else cart.push({ id, size: size || '', qty: 1, name: it.n, price: itemPrice(it, size) });
-  persist(); DD.toast((size ? size + ' · ' : '') + it.n + ' añadido');
+  if (line) line.qty++; else cart.push({ id, size: size || '', qty: 1, name: L(it.n), price: itemPrice(it, size) });
+  persist(); DD.toast(t('added', { x: (size ? size + ' · ' : '') + L(it.n) }));
 }
 function addFree() {
   const n = $('freeN').value.trim(), p = parseFloat($('freeP').value);
-  if (!n || !(p >= 0)) return DD.toast('Pon nombre y precio');
+  if (!n || !(p >= 0)) return DD.toast(t('putNamePrice'));
   cart.push({ id: 'free', size: '', qty: 1, name: n, price: p }); $('freeN').value = ''; $('freeP').value = ''; persist();
 }
 function cartCount() { return cart.reduce((s, l) => s + l.qty, 0); }
 function cartSum() { return cart.reduce((s, l) => s + l.price * l.qty, 0); }
-function persist() { DD.set('cart', cart); $('barTotal').textContent = DD.fmt(cartSum()); $('barCount').textContent = cartCount() + ' productos'; renderLines(); }
+function persist() { DD.set('cart', cart); $('barTotal').textContent = DD.fmt(cartSum()); $('barCount').textContent = cartCount() + ' ' + t('products'); renderLines(); }
 function renderLines() {
-  $('lines').innerHTML = cart.length ? cart.map((l, i) => `<div class="line"><div><div class="nm">${l.size ? '(' + l.size + ') ' : ''}${l.name}</div><div class="pr">${DD.fmt(l.price)} c/u</div></div><div class="qty"><button onclick="chg(${i},-1)">−</button><span>${l.qty}</span><button onclick="chg(${i},1)">+</button></div></div>`).join('') : '<div class="note">Aún no hay productos.</div>';
+  $('lines').innerHTML = cart.length ? cart.map((l, i) => `<div class="line"><div><div class="nm">${l.size ? '(' + l.size + ') ' : ''}${lineName(l)}</div><div class="pr">${DD.fmt(l.price)} ${t('each')}</div></div><div class="qty"><button onclick="chg(${i},-1)">−</button><span>${l.qty}</span><button onclick="chg(${i},1)">+</button></div></div>`).join('') : `<div class="note">${t('cartEmpty')}</div>`;
   $('cartTotal').textContent = DD.fmt(cartSum());
 }
 function chg(i, d) { cart[i].qty += d; if (cart[i].qty <= 0) cart.splice(i, 1); persist(); }
@@ -96,29 +98,29 @@ function openCart() { $('sheet').classList.remove('hide'); renderLines(); render
 function closeCart() { $('sheet').classList.add('hide'); }
 
 /* street search */
-function renderAddr() { const d = $('ctype').value === 'delivery'; $('addrWrap').classList.toggle('hide', !d); $('stCount').textContent = '(' + DD.streets().length + ' calles de Orio · editar)'; }
+function renderAddr() { const d = $('ctype').value === 'delivery'; $('addrWrap').classList.toggle('hide', !d); $('stCount').textContent = t('streetCount', { n: DD.streets().length }); }
 function streetSearch() {
   const q = norm($('cstreet').value.trim()); const all = DD.streets();
   const m = q ? all.filter(s => norm(s).includes(q)) : all;
-  const pop = $('stPop'); pop.innerHTML = m.slice(0, 40).map(s => `<div onclick="pickStreet('${s.replace(/'/g, "\\'")}')">${s}</div>`).join('') || '<div style="color:#8a7a5c">Sin resultados — escribe la calle y marca «Guardar»</div>';
+  const pop = $('stPop'); pop.innerHTML = m.slice(0, 40).map(s => `<div onclick="pickStreet('${s.replace(/'/g, "\\'")}')">${s}</div>`).join('') || `<div style="color:#8a7a5c">${t('noResults')}</div>`;
   pop.classList.remove('hide');
 }
 function pickStreet(s) { $('cstreet').value = s; $('stPop').classList.add('hide'); }
-function chip(t) { const n = $('cnotes'); const parts = n.value.split('\n').filter(x => x.trim()); if (!parts.includes(t)) parts.push(t); n.value = parts.join('\n'); n.focus(); }
+function chip(k) { const txt = t(k); const n = $('cnotes'); const parts = n.value.split('\n').filter(x => x.trim()); if (!parts.includes(txt)) parts.push(txt); n.value = parts.join('\n'); n.focus(); }
 document.addEventListener('click', e => { if (!$('stPop').contains(e.target) && e.target !== $('cstreet')) $('stPop').classList.add('hide'); });
 
 function saveOrder() {
-  if (!cart.length) return DD.toast('Añade algún producto');
+  if (!cart.length) return DD.toast(t('addSomething'));
   const type = $('ctype').value, street = $('cstreet').value.trim();
-  if (type === 'delivery' && !street) return DD.toast('Pon la calle');
+  if (type === 'delivery' && !street) return DD.toast(t('putStreet'));
   const o = { id: DD.uid(), date: DD.today(), time: DD.now(), when: $('ctime').value.trim(), type, status: 'pending',
-    items: cart.map(l => ({ id: l.id, size: l.size, qty: l.qty, name: l.name, price: l.price })),
+    items: cart.map(l => ({ id: l.id, size: l.size, qty: l.qty, name: lineName(l), price: l.price })),
     c: { name: $('cname').value.trim(), phone: $('cphone').value.trim(), street, bld: $('cbld').value.trim(), floor: $('cfloor').value.trim(), door: $('cdoor').value.trim() }, notes: $('cnotes').value.trim() };
   const orders = DD.orders(); orders.unshift(o); DD.saveOrders(orders);
   if (type === 'delivery' && street && $('saveStreet').checked) { const st = DD.streets(); if (!st.includes(street)) { st.push(street); DD.saveStreets(st); } }
   cart = []; persist(); ['cname','cphone','cstreet','cbld','cfloor','cdoor','cnotes','ctime'].forEach(i => $(i).value = ''); $('ctype').value = 'recoger'; renderAddr(); closeCart();
-  DD.toast('Pedido guardado ✔'); setTimeout(() => location.href = 'orders.html', 700);
+  DD.toast(t('orderSaved')); setTimeout(() => location.href = 'orders.html', 700);
 }
-renderMenu(); persist();
+renderMenu(); persist(); renderAddr();
 </script>
 </body></html>
