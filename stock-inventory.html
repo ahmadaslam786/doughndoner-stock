@@ -51,6 +51,12 @@
   .ac-pop .u { color: #8a7a5c; font-size: 13px; white-space: nowrap; }
   .ac-pop .none { color: #5d6675; cursor: default; font-weight: 500; }
   .order-note { font-size: 16px; color: var(--muted-foreground, #5d6675); margin: 6px 0 14px; }
+  /* supplier tabs: pick the supplier first, then build its order below */
+  .tabs { display: flex; gap: 8px; margin: 0 0 12px; overflow-x: auto; padding-bottom: 2px; }
+  .tabs button { white-space: nowrap; font-size: 16px; padding: 9px 14px; border-radius: 999px; border: 1.5px solid var(--border, #cfd4dc); background: #fff; color: var(--foreground, #1b1f27); display: flex; align-items: center; gap: 8px; }
+  .tabs button.on { background: #2b2118; color: #f7e7c6; border-color: #2b2118; }
+  .tabs button .cnt { font-size: 12px; background: #c9a227; color: #2b2118; border-radius: 999px; padding: 1px 7px; font-weight: 800; }
+  .tabs button.add { border-style: dashed; color: #b45309; }
   @media (max-width: 720px) {
     body { padding: 10px; font-size: 16px; }
     h1 { font-size: 23px; } .sub { font-size: 14px; }
@@ -90,7 +96,6 @@
 <h1 data-i18n="stockTitle">📦 Dough and Doner — Food Stock Inventory</h1>
 <div class="sub" data-i18n="stockSub">Dos proveedores: Makro y Pincho.</div>
 <div class="tools">
-  <button class="primary" onclick="addSupplier()" data-i18n="newSupplierBtn">+ Proveedor</button>
   <button onclick="clearCol('have')" data-i18n="clearHave">Clear all "Tengo"</button>
   <button onclick="clearCol('order')" data-i18n="clearOrder">Clear all "Pedir"</button>
   <button class="danger" onclick="resetAll()" data-i18n="resetItems">Reset items</button>
@@ -100,6 +105,7 @@
 </div>
 <div class="summary" id="summary"></div>
 <div id="saved" style="font-size:13px;color:#15803d;font-weight:800;margin:-6px 0 8px" data-i18n="savedNote">Guardado ✓</div>
+<div class="tabs" id="tabs"></div>
 <div id="list"></div>
 <div class="order-note" data-i18n="stockTip">Tip</div>
 <div id="printSheet"></div>
@@ -151,29 +157,33 @@ function importStock(inp){ const f = inp.files[0]; if (!f) return; const r = new
 function fmtTotals(items, key){ const acc = {}; items.forEach(it => { const v = parseFloat(it[key]) || 0; if (v > 0) acc[it.unit] = (acc[it.unit] || 0) + v; }); return Object.entries(acc).map(([u, v]) => `${+v.toFixed(2)} ${u}`).join(' · ') || '—'; }
 function fmtDate(){ const l = DD.lang(); try { return new Date().toLocaleDateString(l === 'ur' ? 'ur-PK' : l === 'es' ? 'es-ES' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return DD.today(); } }
 const orderRows = s => s.items.filter(it => (parseFloat(it.order) || 0) > 0);
+/* active supplier tab (remembered on this phone) */
+let CUR = localStorage.getItem('dd_stock_tab');
+function setTab(id) { CUR = id; localStorage.setItem('dd_stock_tab', id); render(); window.scrollTo({ top: document.getElementById('tabs').offsetTop - 10, behavior: 'smooth' }); }
+function active() { let s = S.find(x => x.id === CUR); if (!s) { s = S[0]; CUR = s.id; localStorage.setItem('dd_stock_tab', CUR); } return s; }
 
 function render(){
   let anyOrder = 0, nItems = 0; const allAcc = {};
   S.forEach(s => s.items.forEach(it => { nItems++; const o = parseFloat(it.order) || 0; if (o > 0) { anyOrder++; allAcc[it.unit] = (allAcc[it.unit] || 0) + o; } }));
   const perSup = S.map(s => `${esc(s.name)} ${orderRows(s).length}`).join(' · ');
   document.getElementById('summary').innerHTML = t('sumOrder', { n: anyOrder }) + `<span>${t('sumTotal', { n: nItems })} · ${t('sumSuppliers', { s: S.length })} · ${perSup}${Object.keys(allAcc).length ? ' · ' + Object.entries(allAcc).map(([u, v]) => `${+v.toFixed(2)} ${u}`).join(' · ') : ''}</span>`;
+  const a = active();
+  document.getElementById('tabs').innerHTML = S.map(s => `<button class="${s.id === a.id ? 'on' : ''}" onclick="setTab('${s.id}')">${esc(s.name)} <span class="cnt">${orderRows(s).length}</span></button>`).join('') + `<button class="add" onclick="addSupplier()">${t('newSupplierBtn')}</button>`;
   const listEl = document.getElementById('list');
-  listEl.innerHTML = S.map(supHtml).join('');
-  listEl.querySelectorAll('.sec').forEach(sec => {
-    const s = sup(sec.dataset.sid);
-    sec.querySelector('h2.name').addEventListener('blur', e => { s.name = e.target.textContent.replace(/^✎\s*/, '').trim() || s.name; save(); render(); });
-    sec.querySelector('h2.name').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
-    sec.querySelector('.phone').addEventListener('change', e => { s.phone = e.target.value.trim(); save(); });
-    sec.querySelectorAll('.row[data-id]').forEach(r => {
-      const it = s.items.find(x => x.id === r.dataset.id);
-      r.querySelector('.name').addEventListener('blur', e => { it.name = e.target.textContent.replace(/^✎\s*/, '').trim() || it.name; save(); render(); });
-      r.querySelector('.name').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
-      r.querySelector('select').addEventListener('change', e => { it.unit = e.target.value; save(); render(); });
-      r.querySelector('.have').addEventListener('input', e => { it.have = e.target.value; save(); document.getElementById('summary').innerHTML = '…'; });
-      r.querySelector('.have').addEventListener('change', () => render());
-      r.querySelector('.order').addEventListener('input', e => { it.order = e.target.value; save(); });
-      r.querySelector('.order').addEventListener('change', () => render());
-    });
+  listEl.innerHTML = supHtml(a);
+  const sec = listEl.querySelector('.sec'), s = a;
+  sec.querySelector('h2.name').addEventListener('blur', e => { s.name = e.target.textContent.replace(/^✎\s*/, '').trim() || s.name; save(); render(); });
+  sec.querySelector('h2.name').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
+  sec.querySelector('.phone').addEventListener('change', e => { s.phone = e.target.value.trim(); save(); });
+  sec.querySelectorAll('.row[data-id]').forEach(r => {
+    const it = s.items.find(x => x.id === r.dataset.id);
+    r.querySelector('.name').addEventListener('blur', e => { it.name = e.target.textContent.replace(/^✎\s*/, '').trim() || it.name; save(); render(); });
+    r.querySelector('.name').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
+    r.querySelector('select').addEventListener('change', e => { it.unit = e.target.value; save(); render(); });
+    r.querySelector('.have').addEventListener('input', e => { it.have = e.target.value; save(); document.getElementById('summary').innerHTML = '…'; });
+    r.querySelector('.have').addEventListener('change', () => render());
+    r.querySelector('.order').addEventListener('input', e => { it.order = e.target.value; save(); });
+    r.querySelector('.order').addEventListener('change', () => render());
   });
 }
 function supHtml(s){
@@ -221,8 +231,8 @@ document.addEventListener('click', e => { if (!e.target.closest('.ac')) document
 function addItem(sid){ const s = sup(sid); const n = document.getElementById('n-' + sid).value.trim(); if (!n) { alert(t('itemNameNeeded')); return; }
   s.items.push({ id: uid(), name: n, unit: document.getElementById('u-' + sid).value, have: document.getElementById('h-' + sid).value || 0, order: document.getElementById('o-' + sid).value || 0 }); save(); render(); document.getElementById('n-' + sid).focus(); }
 function delItem(id){ if (!confirm(t('confirmDelItem'))) return; S.forEach(s => { s.items = s.items.filter(x => x.id !== id); }); save(); render(); }
-function addSupplier(){ S.push({ id: uid(), name: t('newSupplier') + ' ' + (S.length + 1), phone: '', items: [] }); save(); render(); const secs = document.querySelectorAll('.sec'); secs[secs.length - 1].scrollIntoView({ behavior: 'smooth' }); secs[secs.length - 1].querySelector('h2.name').focus(); }
-function delSupplier(sid){ const s = sup(sid); if (!confirm(t('confirmDelSupplier', { s: s.name, n: s.items.length }))) return; S = S.filter(x => x.id !== sid); if (!S.length) S = DEFAULT_SUPPLIERS(); save(); render(); }
+function addSupplier(){ const n = { id: uid(), name: t('newSupplier') + ' ' + (S.length + 1), phone: '', items: [] }; S.push(n); CUR = n.id; localStorage.setItem('dd_stock_tab', CUR); save(); render(); window.scrollTo({ top: document.getElementById('tabs').offsetTop - 10, behavior: 'smooth' }); const h = document.querySelector('.sec h2.name'); h && h.focus(); }
+function delSupplier(sid){ const s = sup(sid); if (!confirm(t('confirmDelSupplier', { s: s.name, n: s.items.length }))) return; S = S.filter(x => x.id !== sid); if (!S.length) S = DEFAULT_SUPPLIERS(); CUR = S[0].id; localStorage.setItem('dd_stock_tab', CUR); save(); render(); }
 function clearCol(col){ if (!confirm(t('confirmClear', { c: col === 'have' ? t('have') : t('toOrder') }))) return; S.forEach(s => s.items.forEach(it => { it[col] = 0; })); save(); render(); }
 function resetAll(){ if (!confirm(t('confirmReset'))) return; localStorage.removeItem(KEY); S = load(); render(); }
 /* ---------- order list: copy text, WhatsApp to the supplier, PDF ---------- */
