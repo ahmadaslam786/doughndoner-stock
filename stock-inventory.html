@@ -54,6 +54,7 @@
   .ac-pop div.on, .ac-pop div:hover { background: var(--brand-2); }
   .ac-pop .u { color: var(--muted); font-size: 13px; white-space: nowrap; }
   .ac-pop .none { color: var(--muted); cursor: default; font-weight: 500; }
+  .ac-pop .rm { color: var(--bad); font-weight: 800; padding: 0 4px; text-decoration: none; }
   .hide { display: none !important; }
   .order-note { font-size: 16px; color: var(--muted); margin: 6px 0 14px; }
   /* supplier tabs: pick the supplier first, then build its order below */
@@ -149,6 +150,12 @@ const RAW = [
   ['Latas de refresco — soft drink cans','ud'], ['Refresco 1 L — 1 L bottles','ud'], ['Agua mineral — bottled water','ud'],
 ];
 const CATALOG = RAW.filter(([n], i) => !RAW.slice(0, i).some(([m]) => m === n)).map(([n, u]) => ({ n, u }));
+/* items you add by typing are remembered for good — they stay in the suggestions even after you delete them from a supplier or press Reset */
+let CUSTOM = DD.get('stockCatalog', []);
+const catKey = n => norm(n);
+const CATALOG_ALL = () => [...CUSTOM, ...CATALOG.filter(c => !CUSTOM.some(m => catKey(m.n) === catKey(c.n)))];
+function rememberItem(n, u) { if (!n || CATALOG.some(c => catKey(c.n) === catKey(n)) || CUSTOM.some(c => catKey(c.n) === catKey(n))) return; CUSTOM.push({ n, u: u || 'kg' }); DD.set('stockCatalog', CUSTOM); }
+function removeCatalogAt(i) { CUSTOM.splice(i, 1); DD.set('stockCatalog', CUSTOM); const sid = active().id; suggest(sid); const inp = document.getElementById('n-' + sid); inp.focus(); }
 /* suppliers: { id, name, phone (WhatsApp), items[{id,name,unit,have,order}] } */
 const DEFAULT_SUPPLIERS = () => [
   { id: uid(), name: 'Makro', phone: '+92332363542', locked: true, items: [] },
@@ -159,11 +166,11 @@ function load(){ try { const j = JSON.parse(localStorage.getItem(KEY)); if (j &&
     let ch = false; j.suppliers.forEach(s => { if (s.name === 'Pincho') { s.name = 'Meat&Spice'; if (!s.phone) s.phone = '+34616195358'; ch = true; } if (s.name === 'Meat&Spice' && s.phone === '+34616195258') { s.phone = '+34616195358'; ch = true; } if (s.name === 'Makro' && (s.locked !== true || s.phone !== '+92332363542')) { s.phone = '+92332363542'; s.locked = true; ch = true; } });
     if (ch) localStorage.setItem(KEY, JSON.stringify(j)); return j.suppliers; } } catch (e) {} return DEFAULT_SUPPLIERS(); }
 function save(){ localStorage.setItem(KEY, JSON.stringify({ suppliers: S })); const d = new Date(); const el = document.getElementById('saved'); if (el) el.textContent = t('savedAt', { t: String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') }); }
-function exportStock(){ const blob = new Blob([JSON.stringify({ exported: new Date().toISOString(), suppliers: S }, null, 1)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'doughndoner-stock-' + new Date().toISOString().slice(0, 10) + '.json'; a.click(); }
+function exportStock(){ const blob = new Blob([JSON.stringify({ exported: new Date().toISOString(), suppliers: S, catalog: CUSTOM }, null, 1)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'doughndoner-stock-' + new Date().toISOString().slice(0, 10) + '.json'; a.click(); }
 function importStock(inp){ const f = inp.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const d = JSON.parse(r.result);
     const list = Array.isArray(d.suppliers) ? d.suppliers : Array.isArray(d.stock) ? [{ id: uid(), name: 'Importado', phone: '', items: d.stock.flatMap(s => s.items) }] : null; if (!list || !list.length) throw 0;
     const n = list.reduce((a, s) => a + s.items.length, 0); if (!confirm(t('confirmImportStock', { n, s: list.length }))) return;
-    localStorage.setItem(KEY, JSON.stringify({ suppliers: list })); S = load(); render(); alert(t('importedOk')); } catch (e) { alert(t('invalidFile')); } }; r.readAsText(f); inp.value = ''; }
+    localStorage.setItem(KEY, JSON.stringify({ suppliers: list })); if (Array.isArray(d.catalog)) { CUSTOM = d.catalog.filter(c => c && c.n); DD.set('stockCatalog', CUSTOM); } S = load(); render(); alert(t('importedOk')); } catch (e) { alert(t('invalidFile')); } }; r.readAsText(f); inp.value = ''; }
 function fmtTotals(items, key){ const acc = {}; items.forEach(it => { const v = parseFloat(it[key]) || 0; if (v > 0) acc[it.unit] = (acc[it.unit] || 0) + v; }); return Object.entries(acc).map(([u, v]) => `${+v.toFixed(2)} ${u}`).join(' · ') || '—'; }
 function fmtDate(){ const l = DD.lang(); try { return new Date().toLocaleDateString(l === 'ur' ? 'ur-PK' : l === 'es' ? 'es-ES' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return DD.today(); } }
 const orderRows = s => s.items.filter(it => (parseFloat(it.order) || 0) > 0);
@@ -187,7 +194,7 @@ function render(){
   sec.querySelector('.phone') && sec.querySelector('.phone').addEventListener('change', e => { if (!s.locked) { s.phone = e.target.value.trim(); save(); } });
   sec.querySelectorAll('.row[data-id]').forEach(r => {
     const it = s.items.find(x => x.id === r.dataset.id);
-    r.querySelector('.name').addEventListener('blur', e => { it.name = e.target.textContent.replace(/^✎\s*/, '').trim() || it.name; save(); render(); });
+    r.querySelector('.name').addEventListener('blur', e => { it.name = e.target.textContent.replace(/^✎\s*/, '').trim() || it.name; rememberItem(it.name, it.unit); save(); render(); });
     r.querySelector('.name').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
     r.querySelector('select').addEventListener('change', e => { it.unit = e.target.value; save(); render(); });
     r.querySelector('.have').addEventListener('input', e => { it.have = e.target.value; save(); document.getElementById('summary').innerHTML = '…'; });
@@ -222,9 +229,9 @@ const AC = {};
 const acPop = sid => document.getElementById('ac-' + sid);
 function suggest(sid){
   const inp = document.getElementById('n-' + sid), pop = acPop(sid); const q = norm(inp.value.trim());
-  const list = CATALOG.filter(c => !q || norm(c.n).includes(q)).slice(0, 12);
+  const list = CATALOG_ALL().filter(c => !q || norm(c.n).includes(q)).slice(0, 12);
   AC[sid] = { list, idx: 0 };
-  pop.innerHTML = list.map((c, i) => `<div class="${i === 0 ? 'on' : ''}" onmousedown="event.preventDefault()" onclick="pick(${i}, '${sid}')"><span>${esc(c.n)}</span><span class="u">${c.u}</span></div>`).join('') || `<div class="none">${t('noResults2')}</div>`;
+  pop.innerHTML = list.map((c, i) => { const ci = CUSTOM.findIndex(m => m.n === c.n); return `<div class="${i === 0 ? 'on' : ''}" onmousedown="event.preventDefault()" onclick="pick(${i}, '${sid}')"><span>${esc(c.n)}</span><span class="u">${c.u}${ci >= 0 ? ` <a href="#" class="rm" title="${t('removeCat')}" onmousedown="event.preventDefault()" onclick="event.preventDefault();event.stopPropagation();removeCatalogAt(${ci})">×</a>` : ''}</span></div>`; }).join('') || `<div class="none">${t('noResults2')}</div>`;
   pop.classList.remove('hide');
 }
 function acMove(sid, d){ const a = AC[sid]; if (!a || !a.list.length) return; a.idx = (a.idx + d + a.list.length) % a.list.length; [...acPop(sid).children].forEach((el, i) => el.classList.toggle('on', i === a.idx)); const on = acPop(sid).children[a.idx]; on && on.scrollIntoView({ block: 'nearest' }); }
@@ -241,7 +248,7 @@ document.addEventListener('click', e => { if (!e.target.closest('.ac')) document
 document.addEventListener('focusin', e => { if (!e.target.closest('.ac')) document.querySelectorAll('.ac-pop').forEach(p => { p.classList.add('hide'); p.innerHTML = ''; }); });
 /* ---------- items & suppliers ---------- */
 function addItem(sid){ const s = sup(sid); const n = document.getElementById('n-' + sid).value.trim(); if (!n) { alert(t('itemNameNeeded')); return; }
-  s.items.push({ id: uid(), name: n, unit: document.getElementById('u-' + sid).value, have: document.getElementById('h-' + sid).value || 0, order: document.getElementById('o-' + sid).value || 0 }); save(); render(); document.getElementById('n-' + sid).focus(); }
+  const unit = document.getElementById('u-' + sid).value; s.items.push({ id: uid(), name: n, unit, have: document.getElementById('h-' + sid).value || 0, order: document.getElementById('o-' + sid).value || 0 }); rememberItem(n, unit); save(); render(); document.getElementById('n-' + sid).focus(); }
 function delItem(id){ if (!confirm(t('confirmDelItem'))) return; S.forEach(s => { s.items = s.items.filter(x => x.id !== id); }); save(); render(); }
 function addSupplier(){ const n = { id: uid(), name: t('newSupplier') + ' ' + (S.length + 1), phone: '', items: [] }; S.push(n); CUR = n.id; localStorage.setItem('dd_stock_tab', CUR); save(); render(); window.scrollTo({ top: document.getElementById('tabs').offsetTop - 10, behavior: 'smooth' }); const h = document.querySelector('.sec h2.name'); h && h.focus(); }
 function delSupplier(sid){ const s = sup(sid); if (!confirm(t('confirmDelSupplier', { s: s.name, n: s.items.length }))) return; S = S.filter(x => x.id !== sid); if (!S.length) S = DEFAULT_SUPPLIERS(); CUR = S[0].id; localStorage.setItem('dd_stock_tab', CUR); save(); render(); }

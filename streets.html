@@ -35,7 +35,8 @@
 <div id="paneAddr">
   <input id="q" type="search" data-i18n-ph="searchAddr" placeholder="Buscar: nombre, teléfono, calle, nº…" oninput="renderAddr()">
   <div class="rider"><label data-i18n="riderNo">Rider WhatsApp</label><input id="riderNo" type="tel" inputmode="tel" placeholder="+34 …"></div>
-  <div class="card form" id="form">
+  <button class="primary" id="formToggle" style="width:100%;margin-bottom:10px" onclick="showForm($('form').classList.contains('hide'))" data-i18n="newAddrBtn">+ Nueva dirección</button>
+  <div class="card form hide" id="form">
     <h3 id="formTitle" style="margin:0 0 8px" data-i18n="newAddr">Nueva dirección</h3>
     <div class="row2"><div><label data-i18n="name">Nombre</label><input id="fname"></div><div><label data-i18n="phone">Teléfono</label><input id="fphone" type="tel" inputmode="tel"></div></div>
     <label data-i18n="street">Calle</label>
@@ -43,7 +44,7 @@
     <div class="row3"><div><label data-i18n="nBld">Nº / Portal</label><input id="fbld" inputmode="numeric"></div><div><label data-i18n="floor">Piso</label><input id="ffloor"></div><div><label data-i18n="doorLbl">Puerta</label><input id="fdoor"></div></div>
     <label data-i18n="note">Nota</label><input id="fnote">
     <div class="pinmsg hide" id="pinmsg"></div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button class="sm" onclick="pinHere()" data-i18n="pinHere">📍 Pin yahan</button><button class="sm primary" onclick="saveAddr()" data-i18n="saveAddr">💾 Guardar dirección</button><button class="sm hide" id="cancelBtn" onclick="resetForm()" data-i18n="cancelEdit">Cancelar</button></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button class="sm" onclick="pinHere()" data-i18n="pinHere">📍 Pin yahan</button><button class="sm primary" onclick="saveAddr()" data-i18n="saveAddr">💾 Guardar dirección</button><button class="sm hide" id="cancelBtn" onclick="resetForm();showForm(false)" data-i18n="cancelEdit">Cancelar</button></div>
   </div>
   <div class="sub" id="acount"></div>
   <div id="alist" class="list"></div>
@@ -101,8 +102,9 @@ function sendRider(id){
 /* ---------- add / edit form ---------- */
 let EDIT_ID = null, PIN = null;
 const FIELDS = ['fname', 'fphone', 'fstreet', 'fbld', 'ffloor', 'fdoor', 'fnote'];
+function showForm(v){ $('form').classList.toggle('hide', !v); $('formToggle').textContent = v ? t('closeForm') : t('newAddrBtn'); }
 function resetForm(){ EDIT_ID = null; PIN = null; FIELDS.forEach(i => $(i).value = ''); showPin(); $('cancelBtn').classList.add('hide'); $('formTitle').textContent = t('newAddr'); }
-function editAddr(id){ const a = A.find(x => x.id === id); EDIT_ID = id; $('fname').value = a.name; $('fphone').value = a.phone; $('fstreet').value = a.street; $('fbld').value = a.bld; $('ffloor').value = a.floor; $('fdoor').value = a.door; $('fnote').value = a.note; PIN = a.lat ? [a.lat, a.lng] : null; showPin(); $('cancelBtn').classList.remove('hide'); $('formTitle').textContent = t('editAddr'); $('form').scrollIntoView({ behavior: 'smooth' }); $('fname').focus(); }
+function editAddr(id){ const a = A.find(x => x.id === id); EDIT_ID = id; $('fname').value = a.name; $('fphone').value = a.phone; $('fstreet').value = a.street; $('fbld').value = a.bld; $('ffloor').value = a.floor; $('fdoor').value = a.door; $('fnote').value = a.note; PIN = a.lat ? [a.lat, a.lng] : null; showPin(); $('cancelBtn').classList.remove('hide'); $('formTitle').textContent = t('editAddr'); showForm(true); $('form').scrollIntoView({ behavior: 'smooth' }); $('fname').focus(); }
 function saveAddr(){
   const street = $('fstreet').value.trim(); if (!street) return DD.toast(t('addrNeeded'));
   const a = EDIT_ID ? A.find(x => x.id === EDIT_ID) : { id: DD.uid() };
@@ -117,7 +119,7 @@ function pinHere(){
   if (!navigator.geolocation) return DD.toast(t('pinFail'));
   navigator.geolocation.getCurrentPosition(p => { PIN = [+(+p.coords.latitude).toFixed(6), +(+p.coords.longitude).toFixed(6)]; showPin(); DD.toast(t('saved')); }, () => DD.toast(t('pinFail')), { enableHighAccuracy: true, timeout: 12000 });
 }
-function showPin(){ const m = $('pinmsg'); if (!PIN) { m.classList.add('hide'); return; } m.classList.remove('hide'); m.innerHTML = `📍 ${t('pinSaved')} (${PIN[0]}, ${PIN[1]}) <a href="#" onclick="PIN=null;showPin();return false">${t('removePin')}</a>`; }
+function showPin(){ const m = $('pinmsg'); if (!PIN) { m.classList.add('hide'); return; } m.classList.remove('hide'); m.innerHTML = `${t('pinSaved')} (${PIN[0]}, ${PIN[1]}) <a href="#" onclick="PIN=null;showPin();return false">${t('removePin')}</a>`; }
 /* street suggestions while typing in the form */
 function streetSugg(){
   const q = norm($('fstreet').value.trim()); const all = DD.streets();
