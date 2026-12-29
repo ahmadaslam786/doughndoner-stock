@@ -40,10 +40,10 @@ const I18N = {
   hub_orders: ['Pedidos', 'Orders', 'آرڈرز'], 
   hub_orders_s: ['{p} pendientes · {n} en total', '{p} pending · {n} in total', '{p} زیر التواء · کل {n}'], 
   hub_sales: ['Ventas del día', 'Day sales', 'دن کی فروخت'], 
-  hub_sales_s: ['{n} entradas hoy · recibos {r}', '{n} entries today · receipts {r}', 'آج {n} انٹریز · رسیدیں {r}'], 
-  hub_streets: ['Direcciones', 'Addresses', 'پتے'], 
-  hub_streets_s: ['Calles + pisos completos · Maps · Rider', 'Streets + full addresses · Maps · Rider', 'گلیاں + مکمل پتے · Maps · Rider'], 
-  addrTitle: ['Direcciones — Dough and Doner', 'Addresses — Dough and Doner', 'پتے — Dough and Doner'], 
+  hub_sales_s: ['Ventas, recibos, métodos', 'Sales, receipts, methods', 'فروخت، رسیدیں، طریقے'], 
+  hub_streets: ['Calles', 'Streets', 'گلیاں'], 
+  hub_streets_s: ['Lista con buscador', 'List with search', 'تلاش کے ساتھ فہرست'], 
+  addrTitle: ['Calles — Dough and Doner', 'Streets — Dough and Doner', 'گلیاں — Dough and Doner'], 
   tabCalles: ['Calles', 'Streets', 'گلیاں'], 
   tabDirecciones: ['Direcciones', 'Addresses', 'پتے'], 
   addrSub: ['Busca por nombre, teléfono, calle o número. «Maps» abre el edificio en Google Maps; «Rider» envía la dirección con enlace de Maps al rider por WhatsApp.', 'Search by name, phone, street or number. "Maps" opens the building in Google Maps; "Rider" sends the address with a Maps link to the rider on WhatsApp.', 'نام، فون، گلی یا نمبر سے تلاش کریں۔ "Maps" عمارت Google Maps میں کھولتا ہے؛ "Rider" پتہ Maps کے لنک کے ساتھ rider کو WhatsApp پر بھیجتا ہے۔'], 
@@ -102,7 +102,7 @@ const I18N = {
   building: ['Edificio / Portal nº', 'Building / Door no.', 'عمارت / دروازہ نمبر'], 
   floor: ['Piso', 'Floor', 'منزل'], 
   door: ['Puerta nº', 'Door no.', 'دروازہ نمبر'], 
-  saveStreet: ['Guardar esta dirección (calle, nº, piso, puerta)', 'Save this address (street, no., floor, door)', 'یہ پتہ محفوظ کریں (گلی، نمبر، منزل، دروازہ)'], 
+  saveStreet: ['Guardar esta calle en la lista', 'Save this street in the list', 'یہ گلی فہرست میں محفوظ کریں'], 
   custNotes: ['Notas del cliente', 'Customer notes', 'کسٹمر کے نوٹس'], 
   noResults: ['Sin resultados — escribe la calle y marca «Guardar»', 'No results — type the street and tick «Save»', 'کوئی نتیجہ نہیں — گلی لکھیں اور «محفوظ» ٹک کریں'], 
   notesPh: ['Ej: sin cebolla en el dürüm, pizza bien hecha…', 'E.g.: no onion in the dürüm, pizza well done…', 'مثال: دوروم میں پیاز نہیں، پززا اچھی طرح پکی…'], 
@@ -551,6 +551,10 @@ function allLang(a) { return Array.isArray(a) ? a.join(' ') : (a || ''); }
 function priceText(it) { return typeof it.p === 'number' ? DD.fmt(it.p) : 'M ' + DD.fmt(it.p.M) + ' · G ' + DD.fmt(it.p.G); }
 function itemLabel(it, size) { return size ? L(it.n) + ' (' + size + ')' : L(it.n); }
 function itemPrice(it, size) { return typeof it.p === 'number' ? it.p : (size === 'G' ? it.p.G : it.p.M); }
+/* staff PIN check: cyrb53 salted hash — the number itself is never in the source */
+function ddHash(str, seed) { let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed; for (let i = 0, ch; i < str.length; i++) { ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507); h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507); h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909); return 4294967296 * (2097151 & h2) + (h1 >>> 0); }
+const DD_PIN_HASH = 6230268453269881;
+function ddCheckPin(v) { return !!v && ddHash('dd-pin:' + v + ':orio') === DD_PIN_HASH; }
 /* accent-insensitive search: norm('Dürüm').includes(norm('durum')); Urdu works with includes() too */
 function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
 /* brand tokens + type, language switch button styles, Urdu (RTL) text settings — injected once per page */

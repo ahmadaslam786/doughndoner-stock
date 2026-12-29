@@ -25,14 +25,11 @@
 @media (max-width:420px){.addr .big{font-size:18px}}
 </style>
 </head><body class="no-bar">
-<header class="top"><h1 data-i18n="addrTitle">📍 Direcciones</h1><div class="hr"><span data-lang></span><a class="home" href="index.html" data-i18n="home">← Inicio</a></div></header>
-<div class="sub" data-i18n="addrSub">Busca por nombre, teléfono, calle o número.</div>
-<div class="tabs" id="tabs">
-  <button data-f="addr" class="on" onclick="setTab('addr')" data-i18n="tabDirecciones">Direcciones</button>
-  <button data-f="st" onclick="setTab('st')" data-i18n="tabCalles">Calles</button>
-</div>
+<header class="top"><h1 data-i18n="addrTitle">Calles</h1><div class="hr"><span data-lang></span><a class="home" href="index.html" data-i18n="home">← Inicio</a></div></header>
+<div class="sub hide" data-i18n="addrSub">Busca por nombre, teléfono, calle o número.</div>
 
-<div id="paneAddr">
+
+<div id="paneAddr" class="hide">
   <input id="q" type="search" data-i18n-ph="searchAddr" placeholder="Buscar: nombre, teléfono, calle, nº…" oninput="renderAddr()">
   <div class="rider"><label data-i18n="riderNo">Rider WhatsApp</label><input id="riderNo" type="tel" inputmode="tel" placeholder="+34 …"></div>
   <button class="primary" id="formToggle" style="width:100%;margin-bottom:10px" onclick="showForm($('form').classList.contains('hide'))" data-i18n="newAddrBtn">+ Nueva dirección</button>
@@ -50,7 +47,7 @@
   <div id="alist" class="list"></div>
 </div>
 
-<div id="paneSt" class="hide">
+<div id="paneSt">
   <div class="sub" data-i18n="streetsSub">Lista de calles para el formulario de pedidos.</div>
   <input id="q2" type="search" data-i18n-ph="searchStreet" placeholder="Buscar calle…" oninput="renderSt()">
   <div class="row2" style="margin:10px 0"><input id="newSt" data-i18n-ph="newStreet" placeholder="Nueva calle / auzoa"><button class="primary" onclick="addSt()" data-i18n="add">+ Añadir</button></div>
@@ -140,6 +137,6 @@ function renderSt(){
 function addSt(){ const v = $('newSt').value.trim(); if (!v) return; const st = DD.streets(); if (st.includes(v)) return DD.toast(t('exists')); st.push(v); DD.saveStreets(st); $('newSt').value = ''; renderSt(); DD.toast(t('streetAdded')); }
 function delSt(s){ DD.saveStreets(DD.streets().filter(x => x !== s)); renderSt(); }
 function resetSt(){ if (confirm(t('confirmRestore'))) { DD.saveStreets([...new Set([...DEFAULT_STREETS, ...DD.streets()])]); renderSt(); DD.toast(t('listRestored')); } }
-renderAddr();
+renderAddr(); setTab('st');
 </script>
 </body></html>

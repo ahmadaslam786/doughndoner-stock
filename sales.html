@@ -7,6 +7,14 @@
 <title>Ventas del día — Dough and Doner</title>
 <link rel="stylesheet" href="dd.css">
 </head><body class="no-bar">
+<div id="gate">
+  <h1 data-i18n="salesDay">Ventas del día</h1>
+  <p data-i18n="gateSub">SOLO PERSONAL · CONTRASEÑA</p>
+  <input id="pw" type="password" inputmode="numeric" pattern="[0-9]*" placeholder="••••" autocomplete="off" onkeydown="if(event.key==='Enter')checkGate()">
+  <button onclick="checkGate()" data-i18n="enter">Entrar</button>
+  <div class="err" id="pwErr"></div>
+  <span data-lang></span>
+</div>
 <header class="top"><h1 data-i18n="salesDay">💰 Ventas del día</h1><div class="hr"><span data-lang></span><a class="home" href="index.html" data-i18n="home">← Inicio</a></div></header>
 <div class="row3" style="align-items:center">
   <button onclick="day(-1)">◀</button>
@@ -50,6 +58,7 @@
 <script src="dd.js"></script>
 <script>
 const $ = id => document.getElementById(id);
+function checkGate(){ const v = $('pw').value.trim(); if (ddCheckPin(v)) { sessionStorage.setItem('dd_sales_ok','1'); $('gate').classList.add('hide'); } else { $('pwErr').textContent = t('wrongPw'); const g = $('gate'); g.classList.remove('shake'); void g.offsetWidth; g.classList.add('shake'); $('pw').value = ''; } }
 DD.bootI18n('title_sales');
 let filter = 'sale', photoData = '';
 $('date').value = DD.today();
@@ -119,5 +128,6 @@ function importAll(inp) {
   r.readAsText(f); inp.value = '';
 }
 setF('sale');
+if (sessionStorage.getItem('dd_sales_ok') === '1') $('gate').classList.add('hide'); else setTimeout(() => $('pw').focus(), 200);
 </script>
 </body></html>
