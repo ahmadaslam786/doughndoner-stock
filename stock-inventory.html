@@ -61,6 +61,8 @@
   .tabs button.add { border-style: dashed; color: #b45309; }
   .mgr { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 13px; color: #5d6675; font-weight: 800; flex-wrap: wrap; }
   .mgr input { font: inherit; font-weight: 700; font-size: 16px; padding: 6px 10px; border: 1px solid #cfd4dc; border-radius: 8px; width: 180px; background: #fff; color: #1b1f27; }
+  .phoneFixed { font-weight: 800; font-size: 17px; color: inherit; padding: 2px 4px; white-space: nowrap; }
+  .mgr .phoneFixed { color: #1b1f27; border-bottom: 2px dotted #c9a227; }
   @media (max-width: 720px) {
     body { padding: 10px; font-size: 16px; }
     h1 { font-size: 23px; } .sub { font-size: 14px; }
@@ -110,7 +112,7 @@
 <div class="summary" id="summary"></div>
 <div id="saved" style="font-size:13px;color:#15803d;font-weight:800;margin:-6px 0 8px" data-i18n="savedNote">Guardado ✓</div>
 <div class="tabs" id="tabs"></div>
-<div class="mgr"><label data-i18n="managerNo">Manager WhatsApp</label><input id="mgrNo" type="tel" inputmode="tel" placeholder="+34 …" onchange="setManager(this.value)"></div>
+<div class="mgr"><label data-i18n="managerNo">Manager WhatsApp</label><span class="phoneFixed" id="mgrNo"></span></div>
 <div id="list"></div>
 <div class="order-note" data-i18n="stockTip">Tip</div>
 <div id="printSheet"></div>
@@ -148,12 +150,12 @@ const RAW = [
 const CATALOG = RAW.filter(([n], i) => !RAW.slice(0, i).some(([m]) => m === n)).map(([n, u]) => ({ n, u }));
 /* suppliers: { id, name, phone (WhatsApp), items[{id,name,unit,have,order}] } */
 const DEFAULT_SUPPLIERS = () => [
-  { id: uid(), name: 'Makro', phone: '+92332363542', items: [] },
+  { id: uid(), name: 'Makro', phone: '+92332363542', locked: true, items: [] },
   { id: uid(), name: 'Meat&Spice', phone: '+34616195358', items: [] },
 ];
 let S = load();
 function load(){ try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && Array.isArray(j.suppliers) && j.suppliers.length) {
-    let ch = false; j.suppliers.forEach(s => { if (s.name === 'Pincho') { s.name = 'Meat&Spice'; if (!s.phone) s.phone = '+34616195358'; ch = true; } if (s.name === 'Meat&Spice' && s.phone === '+34616195258') { s.phone = '+34616195358'; ch = true; } if (s.name === 'Makro' && (!s.phone || s.phone === '+34616195358')) { s.phone = '+92332363542'; ch = true; } });
+    let ch = false; j.suppliers.forEach(s => { if (s.name === 'Pincho') { s.name = 'Meat&Spice'; if (!s.phone) s.phone = '+34616195358'; ch = true; } if (s.name === 'Meat&Spice' && s.phone === '+34616195258') { s.phone = '+34616195358'; ch = true; } if (s.name === 'Makro' && (s.locked !== true || s.phone !== '+92332363542')) { s.phone = '+92332363542'; s.locked = true; ch = true; } });
     if (ch) localStorage.setItem(KEY, JSON.stringify(j)); return j.suppliers; } } catch (e) {} return DEFAULT_SUPPLIERS(); }
 function save(){ localStorage.setItem(KEY, JSON.stringify({ suppliers: S })); const d = new Date(); const el = document.getElementById('saved'); if (el) el.textContent = t('savedAt', { t: String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') }); }
 function exportStock(){ const blob = new Blob([JSON.stringify({ exported: new Date().toISOString(), suppliers: S }, null, 1)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'doughndoner-stock-' + new Date().toISOString().slice(0, 10) + '.json'; a.click(); }
@@ -181,7 +183,7 @@ function render(){
   const sec = listEl.querySelector('.sec'), s = a;
   sec.querySelector('h2.name').addEventListener('blur', e => { s.name = e.target.textContent.replace(/^✎\s*/, '').trim() || s.name; save(); render(); });
   sec.querySelector('h2.name').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
-  sec.querySelector('.phone').addEventListener('change', e => { s.phone = e.target.value.trim(); save(); });
+  sec.querySelector('.phone') && sec.querySelector('.phone').addEventListener('change', e => { if (!s.locked) { s.phone = e.target.value.trim(); save(); } });
   sec.querySelectorAll('.row[data-id]').forEach(r => {
     const it = s.items.find(x => x.id === r.dataset.id);
     r.querySelector('.name').addEventListener('blur', e => { it.name = e.target.textContent.replace(/^✎\s*/, '').trim() || it.name; save(); render(); });
@@ -197,7 +199,7 @@ function supHtml(s){
   return `<div class="sec" data-sid="${s.id}">
     <div class="sup">
       <div><h2 class="name hint" contenteditable="true" spellcheck="false">${esc(s.name)}</h2><div class="rename">${t('renameHint')}</div>
-        <div class="phoneRow"><label>${t('whatsappNo')}</label><input class="phone" type="tel" inputmode="tel" value="${esc(s.phone)}" placeholder="+34 …"></div></div>
+        <div class="phoneRow"><label>${t('whatsappNo')}</label>${s.locked ? `<span class="phoneFixed">${esc(s.phone)}</span>` : `<input class="phone" type="tel" inputmode="tel" value="${esc(s.phone)}" placeholder="+34 …">`}</div></div>
       <div style="display:flex;align-items:flex-start;gap:6px"><div class="tot">${t('toOrder')}: ${fmtTotals(s.items, 'order')}<br>${t('have')}: ${fmtTotals(s.items, 'have')}</div><button class="del" title="${t('deleteBtn').replace('🗑 ', '')}" onclick="delSupplier('${s.id}')">✕</button></div>
     </div>
     <div class="supBtns"><button class="small primary" onclick="copyOrder('${s.id}')">${t('copyOrderList')}</button><button class="small wa" onclick="waOrder('${s.id}')">${t('waOrder')}</button><button class="small mgrBtn" onclick="waManager('${s.id}')">${t('managerBtn')}</button><button class="small" onclick="pdfOrder('${s.id}')">${t('pdfOrder')}</button></div>
@@ -255,10 +257,9 @@ function waOrder(sid){
   const ph = String(s.phone || '').replace(/\D/g, ''); if (ph.length < 8) { alert(t('supPhoneNeeded')); const el = document.querySelector(`.sec[data-sid="${sid}"] .phone`); el && el.focus(); return; }
   open(`https://wa.me/${ph}?text=${encodeURIComponent(txt)}`, '_blank');
 }
-/* manager report: stock on hand + what to order, to the manager's WhatsApp (same number as Makro by default) */
-const MKEY = 'dd_stock_manager';
-function managerPhone(){ return localStorage.getItem(MKEY) || '+92332363542'; }
-function setManager(v){ localStorage.setItem(MKEY, String(v || '').trim()); }
+/* manager report: stock on hand + what to order, to the manager's WhatsApp. Number is fixed on purpose — never change it. */
+const MANAGER_PHONE = '+92332363542';
+function managerPhone(){ return MANAGER_PHONE; }
 function waManager(sid){
   const s = sup(sid); const have = s.items.filter(it => (parseFloat(it.have) || 0) > 0), ord = orderRows(s);
   if (!have.length && !ord.length) return alert(t('nothingToShare'));
@@ -277,7 +278,7 @@ function pdfOrder(sid){
   setTimeout(() => { window.print(); setTimeout(done, 1500); }, 60);
 }
 render();
-document.getElementById('mgrNo').value = managerPhone();
+document.getElementById('mgrNo').textContent = managerPhone();
 </script>
 </body>
 </html>
