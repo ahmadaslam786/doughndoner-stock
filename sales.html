@@ -50,6 +50,7 @@
 <div class="note" style="margin-top:16px">
   <button class="sm" onclick="copyDay()" data-i18n="copyDay">📋 Copiar resumen del día</button>
   <button class="sm" onclick="DD.exportAll()" data-i18n="backupJson">💾 Copia de seguridad (JSON)</button>
+  <button class="sm" onclick="resetSales()" data-i18n="resetSalesBtn">Reiniciar ventas</button>
   <a href="#" onclick="$('imp').click();return false" data-i18n="import">Importar</a>
   <input type="file" id="imp" accept=".json" class="hide" onchange="importAll(this)">
   <div style="margin-top:8px" data-i18n="icloudNote">Guarda el backup en iCloud → <b>DoughAndDoner/data</b> y Hermes podrá leerlo.</div>
@@ -127,6 +128,7 @@ function importAll(inp) {
       DD.toast(t('imported', { o: newO.length, s: newS.length })); render(); } catch (e) { DD.toast(t('invalidFile')); } };
   r.readAsText(f); inp.value = '';
 }
+function resetSales() { if (!confirm(t('confirmResetSales'))) return; DD.saveSales([]); photoData = ''; render(); DD.toast(t('salesResetDone')); }
 setF('sale');
 if (sessionStorage.getItem('dd_sales_ok') === '1') $('gate').classList.add('hide'); else setTimeout(() => $('pw').focus(), 200);
 </script>

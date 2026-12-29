@@ -198,7 +198,10 @@ const I18N = {
   dayNet: ['Neto: ', 'Net: ', 'خالص: '], 
   dayClosing: ['*Cierre:* contado {c} € · esperado {e} €', '*Closing:* counted {c} € · expected {e} €', '*بندش:* گنا ہوا {c} € · متوقع {e} €'], 
   daySalesList: ['*Ventas:*', '*Sales:*', '*فروخت:*'], 
-  dayReceiptsList: ['*Recibos:*', '*Receipts:*', '*رسیدیں:*'], 
+  dayReceiptsList: ['*Recibos:*', '*Receipts:*', '*رسیدیں:*'],
+  resetSalesBtn: ['Reiniciar ventas', 'Reset sales', 'سیلس ری سیٹ کریں'],
+  confirmResetSales: ['¿Borrar TODAS las ventas, recibos y cierres guardados en este teléfono? No se puede deshacer.', 'Delete ALL sales, receipts and closings saved on this phone? This cannot be undone.', 'اس فون پر محفوظ تمام فروخت، رسیدیں اور بندشیں حذف کریں؟ یہ واپس نہیں ہو سکتا۔'],
+  salesResetDone: ['Ventas reiniciadas', 'Sales reset', 'سیلس ری سیٹ ہو گئیں'], 
   /* streets */ 
   title_streets: ['Calles de Orio — Dough and Doner', 'Orio streets — Dough and Doner', 'اوریو کی گلیاں — Dough and Doner'], 
   streetsTitle: ['Calles de Orio', 'Orio streets', 'اوریو کی گلیاں'], 
@@ -543,6 +546,8 @@ const DD = {
   },
   bootI18n(titleKey) { DD.applyI18n(); if (titleKey) document.title = t(titleKey); },
 };
+/* one-time: owner asked to start the sales book fresh — wipes saved sales on the first load after this version */
+if (!DD.get('salesReset1', false)) { DD.saveSales([]); DD.set('salesReset1', true); }
 /* text for a key in the current language; {placeholders} filled from vars */
 function t(k, vars) { const e = I18N[k]; let s = e ? (e[LANGS.indexOf(DD.lang())] || e[0]) : k; if (vars) for (const v in vars) s = s.split('{' + v + '}').join(vars[v]); return s; }
 /* pick the current language from a [es, en, ur] array (plain strings pass through) */
