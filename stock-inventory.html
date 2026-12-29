@@ -50,6 +50,7 @@
   .ac-pop div.on, .ac-pop div:hover { background: #fff1cc; }
   .ac-pop .u { color: #8a7a5c; font-size: 13px; white-space: nowrap; }
   .ac-pop .none { color: #5d6675; cursor: default; font-weight: 500; }
+  .hide { display: none !important; }
   .order-note { font-size: 16px; color: var(--muted-foreground, #5d6675); margin: 6px 0 14px; }
   /* supplier tabs: pick the supplier first, then build its order below */
   .tabs { display: flex; gap: 8px; margin: 0 0 12px; overflow-x: auto; padding-bottom: 2px; }
@@ -227,8 +228,10 @@ function acKey(e, sid){
   else if (e.key === 'Enter') { if (a && a.list.length) { e.preventDefault(); pick(a.idx, sid); } }
   else if (e.key === 'Escape') acPop(sid).classList.add('hide');
 }
-function pick(i, sid){ const c = AC[sid].list[i]; if (!c) return; document.getElementById('n-' + sid).value = c.n; const u = document.getElementById('u-' + sid); if (UNITS.includes(c.u)) u.value = c.u; acPop(sid).classList.add('hide'); document.getElementById('o-' + sid).focus(); }
-document.addEventListener('click', e => { if (!e.target.closest('.ac')) document.querySelectorAll('.ac-pop').forEach(p => p.classList.add('hide')); });
+function pick(i, sid){ const c = AC[sid].list[i]; if (!c) return; document.getElementById('n-' + sid).value = c.n; const u = document.getElementById('u-' + sid); if (UNITS.includes(c.u)) u.value = c.u; const pop = acPop(sid); pop.classList.add('hide'); pop.innerHTML = ''; AC[sid] = { list: [], idx: 0 }; document.getElementById('o-' + sid).focus(); }
+document.addEventListener('click', e => { if (!e.target.closest('.ac')) document.querySelectorAll('.ac-pop').forEach(p => { p.classList.add('hide'); p.innerHTML = ''; }); });
+/* phone keyboards / taps that move focus away must close the list too */
+document.addEventListener('focusin', e => { if (!e.target.closest('.ac')) document.querySelectorAll('.ac-pop').forEach(p => { p.classList.add('hide'); p.innerHTML = ''; }); });
 /* ---------- items & suppliers ---------- */
 function addItem(sid){ const s = sup(sid); const n = document.getElementById('n-' + sid).value.trim(); if (!n) { alert(t('itemNameNeeded')); return; }
   s.items.push({ id: uid(), name: n, unit: document.getElementById('u-' + sid).value, have: document.getElementById('h-' + sid).value || 0, order: document.getElementById('o-' + sid).value || 0 }); save(); render(); document.getElementById('n-' + sid).focus(); }
